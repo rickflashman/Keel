@@ -4,11 +4,11 @@
 
 # KEEL
 
-**A documentation and working standard for AI-developed projects.**
+**Your AI coding tool forgets. Your project should not.**
 
-Like the keel of a ship, it keeps a project steady and on course when the AI tool, the AI model, or the developer changes.
+KEEL is a documentation and working standard for AI-developed projects. Like the keel of a ship, it keeps a project steady and on course when the AI tool, the AI model, or the developer changes.
 
-[![Version](https://img.shields.io/badge/version-2.2.1-1f4e8c)](https://github.com/rickflashman/keel/releases)
+[![Version](https://img.shields.io/badge/version-2.3.0-1f4e8c)](https://github.com/rickflashman/keel/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Copilot-4f5b6b)](#install)
 
@@ -18,57 +18,117 @@ Like the keel of a ship, it keeps a project steady and on course when the AI too
 
 ---
 
-**Contents:** [Why KEEL](#why-keel) · [What's new](#whats-new-in-22) · [Quick start](#quick-start) · [What you get](#what-you-get) · [The 6 skills](#the-6-skills) · [Install](#install) · [Updates](#updates) · [File or skill?](#file-or-skill) · [Repository layout](#repository-layout) · [Releasing](#releasing-a-new-version) · [Contributing](CONTRIBUTING.md) · [License](#license)
+**Contents:** [Why KEEL](#why-keel) · [What's new](#whats-new-in-23) · [Quick start](#quick-start) · [What you get](#what-you-get) · [The 6 skills](#the-6-skills) · [Install](#install) · [Updates](#updates) · [File or skill?](#file-or-skill) · [Repository layout](#repository-layout) · [Releasing](#releasing-a-new-version) · [Contributing](CONTRIBUTING.md) · [License](#license)
 
 ## Why KEEL
 
-AI coding tools are fast, but they forget. Each new session, model, or tool starts without the context of the last one. The result is familiar:
+AI coding tools are fast, but they forget. Each new session, model, or tool starts with no memory of the last one. You know the result:
 
 - Requirements drift to match whatever the code does.
 - Decisions get reversed because no one wrote them down.
 - The handoff note becomes a long memory dump that nobody reads.
-- Tests get skipped, and "done" means different things on different days.
+- Tests get skipped, and "done" means a different thing each day.
+- You explain the same project again, session after session.
 
-A ship's keel is the long beam along the bottom of the hull. Every other part is built on it. It is the backbone of the ship: it holds the structure together and keeps the ship on course. KEEL is the backbone of an AI-developed project. It is a small set of documents and working rules that every AI coding tool can follow, and everything else is built on it. The rules live in `AGENTS.md`, a shared format that Claude Code, GitHub Copilot, Codex, and Cursor all read. The documents hold the truth. The AI keeps them current in the same task, proposes changes to requirements instead of rewriting them, tests only what changed, and ends every task with evidence.
+A better prompt does not fix this, and a larger context window does not fix it. The project needs a memory of its own.
+
+A ship's keel is the long beam along the bottom of the hull. Every other part is built on it, and it keeps the ship on course. KEEL is that beam for an AI-developed project: a small set of documents and working rules that every AI coding tool can follow.
+
+**What changes with KEEL**
+
+- **The project remembers, not the chat.** The requirements, the decisions, and the plan live in a few short files. A new session, a new model, or a new teammate reads them and continues the work.
+- **You own the requirements.** The AI proposes each change to the requirements in the file. You accept it or reject it. The code never rewrites the specification without you.
+- **"Done" comes with evidence.** Each task ends with the same short summary: what changed, which tests ran, what was skipped, and what the AI is least sure about. A docs check script runs with every change and finds docs that are missing or stale, links that are broken, and criteria with no test.
+- **1 set of rules for every tool.** The rules live in `AGENTS.md`, a shared format that Claude Code, GitHub Copilot, Codex, and Cursor all read. Change the tool or the model, and the project keeps its rules.
+- **Small by design.** 8 required files. An `AGENTS.md` of at most 1,200 words. A session handoff of at most 40 lines. The AI loads only the docs that the task needs.
+- **Nothing that you must install, nothing to lock you in.** KEEL is plain Markdown under the MIT license. It needs no service, no database, and no runtime.
+- **It documents the project that you already have.** Point KEEL at existing code, and the as-built review writes what the code does: the list of features, a map of the code areas with their tests, and the requirements that the code implements, for your review. It also reports what has no test, what is built but not specified, and what is specified but not built. It changes no code. This is useful also when people, not an AI, will do the next work.
+- **Start with 1 file and 1 sentence.** Copy `KEEL.md` into a project and say: *"Read KEEL.md and do what it says."* It works for a new project and for an existing one, and the AI asks before it changes an existing file.
+
+**What KEEL is not.** It is not a framework, an agent, or a memory service. It does not make an AI perfect. It gives the AI a written contract and gives you the means to check the work.
 
 The full standard is one file: [`KEEL.md`](KEEL.md). It is both a guide for developers and a setup prompt for AI coding assistants.
 
-**Version history:** versions 1.0.0 to 1.5.1 grew in my own projects as the "AI Project Documentation Standard." Version 2.0.0 was the first public release, under the name KEEL. Version 2.1 adds the changes from the first public feedback. The changelog is at the end of [`KEEL.md`](KEEL.md).
+**Version history:** versions 1.0.0 to 1.5.1 grew in my own projects as the "AI Project Documentation Standard." Version 2.0.0 was the first public release, under the name KEEL. Each version after it adds the changes from public feedback and from real projects. The changelog is at the end of [`KEEL.md`](KEEL.md).
 
 > [!NOTE]
 > **Feedback:** tell me what works and what does not in the [pinned feedback Discussion](https://github.com/rickflashman/Keel/discussions/9). To send a change, see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
+## What's new in 2.3
+
+Version 2.3 has 1 theme: trust the checks, and keep the record. Every change adds to a project, so no project doc must be written again.
+
+- **A docs check that you can trust.** The check is now a tested script, not a script that each AI session writes again. It gives the same result in each project.
+- **No runtime to install.** If Python or Node.js is installed, the project uses the tested script. If not, the AI writes the same checks in a language that is installed.
+- **It finds what goes stale.** 3 new checks find a requirement with no test, code that changed after your last review, an old handoff, and a retired name that is still in use.
+- **The state of the project in 1 view.** Say "show the status": what is next, what waits for you, what is stale, and if the project is ready for a release.
+- **Decisions that keep their reasons.** Each decision says what can reverse it. Open questions have IDs, and each approved plan is saved.
+- **A review that is harder to persuade.** The reviewer gets the work, not the argument of the author. Each task names the 1 thing that the AI is least sure about.
+- **Fewer false alarms.** The secrets check accepts placeholders, and it remembers the lines that you checked.
+
 ## What's new in 2.2
 
-- **One upgrade rule.** To upgrade a project, the AI reads the changelog and compares each file with its current template. `KEEL.md` has no upgrade steps for each version now. The older steps are in [`UPGRADING-2.x.md`](UPGRADING-2.x.md).
-- **Smaller skills.** `SKILL.md` has about 53% fewer words in `keel`, 40% in `keel-upgrade`, and 16% in `keel-init` than in 2.1.2. A skill reads the working rules and the file descriptions only when its path needs them.
-- **A smaller `AGENTS.md`.** The template is about 14% shorter than in 2.1.2. It has a budget of 1,100 words, so each project keeps 100 words for its own rules.
-- **Personal rules files.** A personal file, such as `~/.claude/CLAUDE.md`, stays outside the project. It is not migrated, and it does not override the project docs.
-- **Small rules:** the AI never works around a deliberate blocker, tests are removed with their acceptance criterion, and mockups come before a large UI change.
-- **2.2.1: clearer questions.** The AI asks the setup questions, the stronger checks question, and each offer with the AI tool's interactive question tool when it has one. It shows all 3 stronger checks options, always offers the SPEC interview after a setup or a migration, and ends every ready card with an approval question.
-
-To upgrade a project from an earlier version, run `/keel:keel-upgrade`, or tell the AI: *"Read KEEL.md and do what it says."*
+- **1 upgrade rule.** The AI reads the changelog and compares each file with its current template. `KEEL.md` has no steps for each version.
+- **Smaller skills and a smaller `AGENTS.md`.** The main skill has about 53% fewer words than in 2.1.2, and the `AGENTS.md` template about 14% fewer.
+- **Personal rules files stay personal.** A file such as `~/.claude/CLAUDE.md` is not migrated, and it does not override the project docs.
+- **2.2.1: clearer questions.** The AI asks the setup questions with the question tool of the AI tool, and each ready card ends with an approval question.
 
 ## What's new in 2.1
 
-Version 2.1 comes from the first round of public feedback on 2.0.0. In short:
+- **Handoffs cannot hide old work.** The docs check finds a handoff note that is copied into the next session with a new date.
+- **Docs stay in one place.** A notes file or a Word document that appears later moves into the KEEL docs and is archived.
+- **2 reviews on request:** a cross-compare review of the docs and the code, and a docs cleanup.
+- **Easier to learn:** an [example project](examples/room-booking-api/), and clearer wording.
 
-- **Handoffs cannot hide old work.** The docs check now catches a handoff note that is copied into the next session with a new date. Unfinished work moves to the work board, where it stays visible.
-- **A smaller `AGENTS.md`.** The file that the AI loads in every session is about 13% shorter, and it now has a word limit as well as a line limit.
-- **Docs stay in one place.** A notes file or Word document that appears after setup can be moved into the KEEL docs and archived, instead of being linked.
-- **2 new reviews, on request only:** a cross-compare review that finds docs that disagree with each other or with the code, and a docs cleanup that removes repetition and old history.
-- **Small additions:** a date on each decision, a start routine for each session, an "Environment facts" section for things the AI cannot guess, a reason with each project rule, and permission to accept several proposed changes at once.
-- **Easier to learn:** an [example project](examples/room-booking-api/), clearer wording throughout, and the old 1.x upgrade steps moved out of `KEEL.md`.
+The full history of each version is in the changelog at the end of [`KEEL.md`](KEEL.md); the entries for 2.0.0 to 2.1.2 are in [`UPGRADING-2.x.md`](UPGRADING-2.x.md). To upgrade a project from an earlier version, run `/keel:keel-upgrade`, or tell the AI: *"Read KEEL.md and do what it says."*
 
-Version 2.1.1 adds dropped default code rules to the `AGENTS.md` template.
+## The working loop
 
-Version 2.1.2 adds 4 small rules: a question gets an answer, not a change; the AI asks before a destructive action that you did not request; a project rule can carry its exception; and the task summary and the handoff are written for a reader who did not see the session.
+Each session follows the same loop. The class of a change sets how much plan, test, and review it needs.
+
+```mermaid
+flowchart TD
+    start["Start routine<br/>Read the handoff file and the work board.<br/>State the next action."]
+    classify{"Classify the change"}
+    small["Small<br/>Change directly"]
+    card["Shared<br/>Write the ready card"]
+    approve{"Developer<br/>approves?"}
+    change["Change the code and the docs<br/>in the same task.<br/>SPEC and DESIGN: PROPOSED blocks only."]
+    test["Test<br/>Targeted or affected tests,<br/>and the docs check"]
+    review["Shared only<br/>Fresh-context review"]
+    summary["Task summary<br/>Every claim carries evidence"]
+    more{"More work in<br/>this session?"}
+    close["Close routine<br/>Route each item to its doc.<br/>Rewrite the handoff file."]
+    release["Release<br/>Release checklist, full regression,<br/>human approval"]
+
+    start --> classify
+    classify -- "1 area, no shared code" --> small
+    classify -- "shared code, several files,<br/>or unclear approach" --> card
+    classify -- "a release" --> release
+    card --> approve
+    approve -- "no: change the card" --> card
+    approve -- "yes" --> change
+    small --> change
+    change --> test
+    test -- "fails" --> change
+    test -- "passes" --> review
+    review --> summary
+    release --> summary
+    summary --> more
+    more -- "yes" --> classify
+    more -- "no" --> close
+    close -. "next session, tool, or developer" .-> start
+```
+
+The rules behind each step are in [`KEEL.md`](KEEL.md): the start and close routines (rule 5), the risk classes, the ready card (rule 10), progressive tests (rule 9), and the task summary (rule 11).
 
 ## Quick start
 
 **Option A. Put the file in your project.** Copy `KEEL.md` into the project root and tell your AI coding agent:
 
 > *Read KEEL.md and do what it says.*
+
+This 1 file is enough. For the docs check, the AI gets the tested script from this repository when it has network access. If it has none, it writes the script from the check definitions in `KEEL.md`, and it says so in its report.
 
 **Option B. Install the skills once, use them everywhere.** In Claude Code:
 
@@ -80,9 +140,9 @@ Version 2.1.2 adds 4 small rules: a question gets an answer, not a change; the A
 /plugin install keel@keel
 ```
 
-Then open any project and run `/keel:keel`. For other tools, see [Install](#install).
+Then open any project and run `/keel:keel`. For other tools, see [Install](#install). The skills include the tested docs check scripts, so the AI needs no network access for them.
 
-Both options work for new and existing projects. The AI asks for your approval before it changes any existing file.
+Both options work for new and existing projects. The AI asks for your approval before it changes any existing file. For a project with code, the AI offers the as-built review after the setup: say yes to get the documentation of what is there.
 
 ## What you get
 
@@ -118,7 +178,7 @@ The same standard, packaged as skills you install once at user level. They work 
 | `keel` | General: looks at the project, chooses the path (new setup, migration, upgrade, or a switch from the `KEEL.md` file to the installed skill), and does it |
 | `keel-init` | New setup from the templates, for a project with no docs yet |
 | `keel-upgrade` | Migrate existing docs, upgrade an older KEEL version, or switch a project from the `KEEL.md` file to the installed skill (the skill then replaces the file as the reference) |
-| `keel-check` | Write or run the docs check script, and write a drift report. On request: a cross-compare review of all docs and the code, or a docs cleanup |
+| `keel-check` | Add or run the docs check script, and write a drift report. On request: a cross-compare review of all docs and the code, or a docs cleanup |
 | `keel-as-built` | The as-built review of existing code: area map, SPEC from code, differences and health |
 | `keel-interview` | The SPEC interview: fill the gaps in `SPEC.md` as PROPOSED blocks |
 
@@ -167,7 +227,7 @@ It finds the 6 skills in `skills/`, asks which tools to install into, and copies
 curl -fsSL https://raw.githubusercontent.com/rickflashman/keel/main/install.sh | sh
 ```
 
-It clones this repository into `~/.keel/src`, then copies the skills into the folder of every tool whose config folder exists on your machine. Options: `--agents claude,codex,cursor,copilot` to choose the tools, `--project` to install into the current project instead, `--ref v2.1.1` for a release tag, and `--remove` to uninstall. From a clone, run `sh install.sh --source .`.
+It clones this repository into `~/.keel/src`, then copies the skills into the folder of every tool whose config folder exists on your machine. Options: `--agents claude,codex,cursor,copilot` to choose the tools, `--project` to install into the current project instead, `--ref v2.3.0` for a release tag, and `--remove` to uninstall. From a clone, run `sh install.sh --source .`.
 
 Skills folders, user level: Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`, Cursor `~/.cursor/skills/`, GitHub Copilot `~/.copilot/skills/`. Project level: `.agents/skills/` for Codex, Cursor, and Copilot, and `.claude/skills/` for Claude Code.
 
@@ -198,32 +258,23 @@ Both forms carry the same version and the same rules.
 
 When `KEEL.md` is in the project root, it is the authority. A project can switch from the file to the skill at any time (see *Switch to the skill* in `KEEL.md`), and a project set up by the skill can add the file later.
 
-**Token cost:** `KEEL.md` is large (about 100 KB). An AI reads it once, at setup. After setup, each session loads only `AGENTS.md` (about 1,000 words) and the docs it needs for the task. The skills read sections of the standard only when they need them.
+**Token cost:** `KEEL.md` is large (about 125 KB). An AI reads it once, at setup. After setup, each session loads only `AGENTS.md` (about 1,000 words) and the docs it needs for the task. The skills read sections of the standard only when they need them.
 
 ## Repository layout
 
 ```
 KEEL.md                      The standard: the single source of truth
-build/build.py               Generates skills/ and .claude-plugin/ from KEEL.md
 skills/<name>/SKILL.md       The 6 skills (generated; do not edit by hand)
 skills/<name>/references/    Sections of KEEL.md a skill reads on demand (generated)
 skills/<name>/templates/     The starter templates, 1 file each (generated)
+skills/<name>/checks/        The 2 reference docs check scripts, in 4 skills (generated)
 .claude-plugin/              Plugin and marketplace manifests (generated)
 install.sh                   Installs or updates the skills for other tools
 UPGRADING-1.x.md             Upgrade steps and changelog for KEEL 1.x (copied into the upgrade skills)
-UPGRADING-2.x.md             Upgrade steps for KEEL 2.0.0 to 2.1.2 (copied into the upgrade skills)
+UPGRADING-2.x.md             Upgrade steps and changelog entries for KEEL 2.0.0 to 2.1.2 (copied into the upgrade skills)
 examples/                    An example project with a finished KEEL setup
 logo/                        The KEEL logo (master files in the keel.to repo)
 ```
-
-## Releasing a new version
-
-1. Edit `KEEL.md`: change the version line at the top and add the changelog entry.
-2. Run `python3 build/build.py`. It regenerates the skills and the manifests, and updates the version badge in this README.
-3. Commit, then tag the release: `git tag v<version>` and `git push --tags`.
-4. Create the GitHub release from the tag: `gh release create v<version> --title v<version>`. Use the changelog entry as the release notes.
-
-`python3 build/build.py --check` fails when the generated files do not match `KEEL.md`. The GitHub Actions workflow runs it on every push.
 
 ## License
 

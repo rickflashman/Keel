@@ -1,2 +1,5 @@
 /archive/
 /HANDOFF.md
+/test-results/
+.env
+__pycache__/

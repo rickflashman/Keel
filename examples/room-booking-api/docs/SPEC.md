@@ -14,6 +14,8 @@ Verified: 2026-10-30 (last developer review against the code; the only date to t
 - Booking: 1 room for 1 time slot, held by 1 staff member.
 - Slot: a start time and an end time, in whole 15-minute steps, stored in UTC.
 - Overlap: 2 bookings for the same room whose slots share any minute.
+### Retired names and IDs
+- (None yet.)
 
 ## Features & user stories
 ### Bookings - Area: Bookings
@@ -53,4 +55,4 @@ Verified: 2026-10-30 (last developer review against the code; the only date to t
 - Rooms in more than 1 building.
 
 ## Open questions / assumptions
-- The performance constraint has no acceptance criterion yet. Dana decides the target load before release 1.1.
+- **Q-1:** The performance constraint has no acceptance criterion yet. Dana decides the target load before release 1.1. Owner: Dana. Blocks: nothing.

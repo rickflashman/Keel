@@ -16,21 +16,17 @@ A useful report names the AI tool and model, the KEEL version, and what you expe
 
 `KEEL.md` is the single source of truth. All other KEEL content comes from it.
 
-- `build/build.py` generates `skills/` and `.claude-plugin/` from `KEEL.md`. Do not edit those folders by hand.
-- The GitHub Actions workflow runs `python3 build/build.py --check` on every push and pull request. The check fails when the generated files do not match `KEEL.md`.
+- The maintainer generates `skills/` and `.claude-plugin/` from `KEEL.md` with a build script. Do not edit those folders by hand.
 - The `AGENTS.md` template in `KEEL.md` has a budget of 1,100 words (rule 8). The build fails above it. To add a line, cut or move another line.
+- The skills hold 2 reference docs check scripts, in `skills/keel/checks/`. When you change a check in `KEEL.md`, tell it in the pull request. The maintainer changes the 2 scripts and their tests in the same way.
 
 ## Send a change
 
 1. Discuss a large change in a Discussion first. A small fix, such as a typo or a broken link, needs no discussion.
 2. Fork the repository and make a branch from `main`.
 3. Edit `KEEL.md`. To change the README, edit `README.md`.
-4. Run the build: `python3 build/build.py`. On Windows, use `py build/build.py`.
-5. Run the check: `python3 build/build.py --check`. It must pass.
-6. Commit `KEEL.md` and all the generated files together.
-7. Open a pull request. Tell what you changed and why.
-
-Note: on Windows with `core.autocrlf=true`, the build can show many line-ending-only changes. Run `git add --renormalize .` before you commit.
+4. Commit only the files that you edited. Do not commit generated files. The maintainer runs the build after the merge.
+5. Open a pull request. Tell what you changed and why.
 
 ## Writing style
 

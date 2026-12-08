@@ -1,10 +1,10 @@
-# KEEL 2.2.1: reviews
+# KEEL 2.3.0: reviews
 
 Reference for the `keel-as-built` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
 ## Cross-compare review and docs cleanup
 
-These 2 reviews read every doc, and the cross-compare review also reads the code. They use many tokens, so they run only when the developer asks. Never start one on your own. Only 2 places mention them unasked: the 1 line at the end of an as-built review (Initialization rules), and 1 line in the report of an upgrade from a version before 2.1.0. Use a subagent per doc or per area where the tool allows, so the main context stays small.
+These 2 reviews read every doc, and the cross-compare review also reads the code. They use many tokens, so never start one unless the developer asks. Only 2 places mention them unasked: the 1 line at the end of an as-built review (Initialization rules), and 1 line in the report of an upgrade from a version before 2.1.0. Use a subagent per doc or per area where the tool allows, so the main context stays small.
 
 **Cross-compare review** ("run a cross-compare review"): a full comparison of all the docs with each other and with the code. It is most useful after a migration or an as-built review, when much of the content is new or inferred.
 
@@ -29,6 +29,7 @@ These 2 reviews read every doc, and the cross-compare review also reads the code
 - Remove history that no current reader needs, such as "we used to" text in current docs.
 - Remove links that are not needed, and repeated content outside its home doc (the routing table names the home).
 - Remove commentary that does not help a reader do a task or make a decision.
+- Report each decision note and each Known trap whose Reverses if condition is now true. The developer decides what changes: a new decision note (rule 3), or the removal of the trap.
 - Delete Known traps that are no longer true. In `RESEARCH.md`, mark such entries "Outdated (date)", as its template says.
-- Limits: write PROPOSED blocks for accepted SPEC and DESIGN text. Never delete `RESEARCH.md` entries. Never edit decision notes, old `CHANGELOG.md` entries, `docs/archive/`, or `KEEL.md`.
+- Limits: write PROPOSED blocks for accepted SPEC and DESIGN text. Never delete `RESEARCH.md` entries. Never edit decision notes, old `CHANGELOG.md` entries, `docs/archive/` (except to remove a secret, rule 7), or `KEEL.md`.
 - Run the docs check, and end with the task summary. List each removal under Docs updated.

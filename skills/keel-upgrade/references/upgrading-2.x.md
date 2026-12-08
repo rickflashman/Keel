@@ -1,10 +1,10 @@
 # KEEL upgrades from 1.5.1 to 2.1.2
 
-The upgrade steps ("version blocks") for versions 2.0.0 to 2.1.2 of KEEL. They moved here from `KEEL.md` in 2.2.0, when 1 general upgrade rule replaced the steps for each version. Nothing was changed, and no new block is added here.
+The upgrade steps ("version blocks") and the changelog entries for versions 2.0.0 to 2.1.2 of KEEL. The blocks moved here from `KEEL.md` in 2.2.0, when 1 general upgrade rule replaced the steps for each version. The changelog entries moved here in 2.3.0. Nothing was changed, and no new block is added here.
 
 Use this file only for a project whose stamp is older than 2.1.2. Apply the blocks in order, from the project's version, as step 8 of *Migrating or upgrading an existing project* in `KEEL.md` says. Then continue with the general rule in that step. For a stamp older than 1.5.1, apply the blocks in `UPGRADING-1.x.md` first.
 
-Rule numbers and section names in the blocks refer to `KEEL.md`. In a skill, they are in `SKILL.md` or in `references/`. The changelog entries for these versions are at the end of `KEEL.md`.
+Rule numbers and section names in the blocks and in the changelog entries refer to `KEEL.md`, and "this file" in an entry is `KEEL.md`. In a skill, they are in `SKILL.md` or in `references/`.
 
 ## Upgrade blocks
 
@@ -32,3 +32,10 @@ Rule numbers and section names in the blocks refer to `KEEL.md`. In a skill, the
   2. Each handoff file: replace the "Session handoff only" line and the "Close routine" line in the header with their 2.1.2 versions.
   3. `PLAN.md`: in the Definition of done, replace the line that introduces the task summary with its 2.1.2 version.
   4. `MOCKUP.md` (when used): no change. The Baseline is an example, and the project's own text stays.
+
+## Changelog for 2.0.0 to 2.1.2
+
+- **2.1.2 (November 11, 2026):** 4 small rules. A question gets an answer, not a change, and the AI asks before a destructive action that the developer did not request (rule 10). A project rule can carry its exception, `Unless:` (rule 8). The task summary and the handoff file are written for a reader who did not see the session (rule 11).
+- **2.1.1 (November 7, 2026):** The `AGENTS.md` template ships 2 default code rules in Conventions again: no clever or compressed code, and header and doc comments. In 2.1.0 they had become only an example, so new projects did not get them.
+- **2.1.0 (November 6, 2026):** Changes from the first public feedback. The docs check catches a handoff bullet that is carried forward with a new date. Doc files outside the standard can be absorbed and archived at any time. Project rules carry a weight and a reason, and decisions carry a date. New on request: a cross-compare review and a docs cleanup. The `AGENTS.md` template is about 13% shorter and has a word cap. The 1.x upgrade blocks and changelog moved to `UPGRADING-1.x.md`, and `examples/` has an example project.
+- **2.0.0 (October 31, 2026):** Renamed to KEEL, for any tracker. New: a close routine and a 40-line cap for the handoff file; PROPOSED blocks for SPEC and DESIGN changes; the area map, the docs check, and the drift report; risk classes, the ready card (rule 10), and the task summary (rule 11); the as-built review; and a work board in `PLAN.md` for teams. `AGENTS.md` has a cap of about 120 lines. The standard is also packaged as 6 skills, generated from this file by `build/build.py`.

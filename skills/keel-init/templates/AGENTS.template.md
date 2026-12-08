@@ -2,7 +2,7 @@
 AI working rules for every AI tool on this project; CLAUDE.md and .github/copilot-instructions.md only point here. At most 120 lines and 1,200 words.
 
 ## Project documentation standard
-- Aligned to KEEL 2.2.1 (https://github.com/rickflashman/keel).
+- Aligned to KEEL 2.3.0 (https://github.com/rickflashman/keel).
 - Authority for the doc structure: `KEEL.md` in the project root, else the KEEL skill, else the existing docs; read it before you change that structure. Never change, move, or delete `KEEL.md` unasked.
 - Precedence, highest first: direct developer instruction > docs/decisions/ > SPEC.md and DESIGN.md (accepted text, not PROPOSED blocks) > ARCHITECTURE.md and PLAN.md > RUNBOOK.md, USER-GUIDE.md, and MOCKUP.md (mockups only) > HANDOFF.md and RESEARCH.md > CHANGELOG.md (history only) > the code (evidence only) > docs/archive/ (never a source).
 
@@ -11,7 +11,7 @@ AI working rules for every AI tool on this project; CLAUDE.md and .github/copilo
 
 ## Conventions
 - Never: clever or compressed code; if performance needs it, comment why. Why: the next reader, human or AI, must understand it without the original session.
-- Must: a header comment on every file and a doc comment on every function or component (what, inputs, outputs); inside, comment only the why of non-obvious logic; update comments with the code. Why: sessions start without memory, so the code must explain itself.
+- Must: a header comment on every file and a doc comment on every function or component (what, inputs, outputs); inside, comment only the why of non-obvious logic, never the session, the prompt, or failed attempts; update comments with the code. Why: sessions start without memory, so the code must explain itself.
 - (Add a project rule when a real mistake happens: `Must | Never | Prefer: the rule. Why: the reason. Unless: the exception.`)
 - Ask before touching: (paths that always need a ready card, such as auth, migrations, CI; or "(none)")
 - Area owners: (optional: area, owner, review required; delete if unused)
@@ -40,10 +40,10 @@ AI working rules for every AI tool on this project; CLAUDE.md and .github/copilo
 
 ## Decisions
 - Before a structural or technology choice, check docs/decisions/. Never reverse a decision: write a new note, then set the old note's Status to "Superseded by NNNN", the only edit allowed.
-- Record a choice that is hard to reverse or affects several files: docs/decisions/NNNN-short-title.md, the next number, the format of the newest note or the KEEL template, no ticket ID.
+- Record a choice that is hard to reverse or affects several files: docs/decisions/NNNN-short-title.md, the next number, the format of the KEEL template, no ticket ID.
 
 ## Session handoff
-- Handoff file: docs/HANDOFF.md (teams: docs/handoff/<developer>.md). Start routine: read it and the work board in docs/PLAN.md; state the next action in 1 line.
+- Handoff file: docs/HANDOFF.md (teams: docs/handoff/<developer>.md). Start routine: read it and the work board in docs/PLAN.md; state the next action in 1 line. After interrupted work, check the real state first; ask before you repeat an external action.
 - Close routine, when the developer closes the session, before any compact or clear, or when most of the context is used: follow the steps and routes at the top of the handoff file (if it is missing, use the KEEL handoff template).
 - If something important would be lost before the close, record it now. On a conflict, the other docs win: flag it.
 

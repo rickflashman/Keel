@@ -1,4 +1,4 @@
-# KEEL 2.2.1: files
+# KEEL 2.3.0: files
 
 Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
@@ -17,7 +17,7 @@ project/
 │       └── <skill-name>/
 │           └── SKILL.md
 ├── .env.example            (optional)
-├── test-results/           (written by test runs: latest.md, docs.md, handoff-previous.md; excluded from version control)
+├── test-results/           (written by test runs: latest.md, docs.md, status.md, handoff-previous.md; excluded from version control)
 └── docs/
     ├── SPEC.md
     ├── ARCHITECTURE.md
@@ -26,13 +26,13 @@ project/
     ├── decisions/             (recommended)
     ├── HANDOFF.md             (recommended; created when first needed)
     ├── handoff/               (teams only; one <developer>.md per developer, in place of HANDOFF.md)
-    ├── plans/                 (optional; one M<n>.md per milestone when the work board grows)
+    ├── plans/                 (one M<n>.md per milestone: its approved ready cards and its work board rows)
     ├── CHANGELOG.md           (recommended; created at the first release)
     ├── DESIGN.md              (optional; required if the project has a UI)
     ├── DESIGN-GUIDE.html      (optional; required if the project has a UI)
     ├── USER-GUIDE.md          (optional; for projects with end users)
     ├── RUNBOOK.md             (optional; split from the ARCHITECTURE.md Operations section)
-    ├── images/                (optional; screenshots and images for the docs)
+    ├── images/                (optional; screenshots and images for the docs; evidence/ for the screenshots of a release)
     ├── MOCKUP.md              (optional)
     ├── RESEARCH.md            (optional)
     └── archive/               (optional; created by a migration or an absorb)
@@ -57,7 +57,7 @@ The docs check script (see *Docs check and drift report*) lives where the projec
 | - | `docs/HANDOFF.md` | Recommended | Short handoff to the next session: next action, open items, traps. Dated bullets, within the rule 8 cap. Create it at the first session close, or earlier to record something important. | n/a |
 | - | `docs/handoff/<developer>.md` | Teams only | One handoff per developer, same template and rules as `HANDOFF.md`. Used in place of `HANDOFF.md` when more than 1 developer works on the project. | n/a |
 | - | `docs/CHANGELOG.md` | Recommended | Release history, newest first: what was added, changed, and fixed in each release. Create it at the first release. | n/a |
-| - | `docs/plans/M<n>.md` | Optional | One work board per milestone, used when the board in `PLAN.md` passes about 15 open rows | n/a |
+| - | `docs/plans/M<n>.md` | Optional (required when a Shared change has an approved ready card) | The record of 1 milestone: its approved ready cards and its work board rows. Create it at the first approved ready card of the milestone, when the milestone closes, or when the work board in `PLAN.md` passes about 15 open rows. A project with no milestones uses `M1.md`. | n/a |
 | - | `docs/DESIGN.md` | Optional (required if the project has a UI) | UI/UX: colors, type, spacing, components, layout, accessibility, wireframe links | UI/UX or design notes |
 | - | `docs/DESIGN-GUIDE.html` | Optional (required if the project has a UI) | Human-readable, visual version of `DESIGN.md`, so graphic designers have an easy reference. Regenerated from `DESIGN.md` every time `DESIGN.md` changes; never edited by hand. | n/a |
 | - | `docs/USER-GUIDE.md` | Optional (for projects with end users) | Task-based guide for the people who use the product but do not develop or maintain it | n/a |
@@ -75,7 +75,7 @@ The docs check script (see *Docs check and drift report*) lives where the projec
 
 **Doc files outside the standard:** A migration brings existing docs into the standard at setup. After setup, new doc files can still appear: a notes file, a Word or PDF file, a wiki export, or a second README. When the AI finds such a file, inside or outside `docs/`, it offers to absorb it. Do not link to the file as a source instead. To absorb a file, follow migration steps 3 to 7 for that file only (see *Migrating or upgrading an existing project*): resolve currency, map the current content to its target docs, get approval, move the content, and archive the original in `docs/archive/` with a row in `INDEX.md`. Then update every link to the file. If the developer declines, list the file on the "Kept as is" line of the `AGENTS.md` Docs list, and do not offer again. The docs check flags these files (check 5).
 
-**Projects with no UI:** Do not create `DESIGN.md` or `DESIGN-GUIDE.html`, and leave them out of the `AGENTS.md` Docs list. If the project later gains a UI, create both from the templates.
+**Projects with no UI:** Do not create `DESIGN.md` or `DESIGN-GUIDE.html`, and leave them out of the `AGENTS.md` Docs list. Keep the Precedence line and the Making changes line of `AGENTS.md` as they are: they name files that the project can add later. If the project later gains a UI, create both from the templates.
 
 **Projects with end users:** Create `USER-GUIDE.md` once end users have a working feature to use. Write it in ASD-STE100 Simplified Technical English (STE): short sentences, active voice, and approved words. Describe current behavior as tasks, and put screenshots in `docs/images/`.
 
@@ -112,6 +112,7 @@ A PROPOSED block is not a requirement and not a design. The developer accepts it
 | Commands, structure, stack, environment facts, lasting traps | `docs/ARCHITECTURE.md` |
 | Release check results | `docs/RELEASE-CHECKLIST.md` |
 | Requirement or UI changes | PROPOSED block in `SPEC.md` or `DESIGN.md`; listed in `HANDOFF.md` under Waiting until accepted |
+| A question about a requirement that has no answer yet | `SPEC.md` Open questions, with the next `Q-n` ID, as a PROPOSED block |
 
 Only leftovers go in `HANDOFF.md`: the immediate next action, questions waiting on a person, unconfirmed assumptions, decisions made without asking, and traps found this session that have not yet moved. It never overrides the other docs. The close routine steps and the same routes sit at the top of the `HANDOFF.md` template, so the AI sees them each time it edits the file, and `AGENTS.md` stays short.
 
@@ -130,4 +131,5 @@ Most projects have a ticket, work item, or issue in a tracker such as Jira, Azur
 - The ticket seeds the first drafts only. After setup, the docs are the source of truth, and the AI never copies the ticket over them. When the ticket changes later, the AI writes the change into the docs like any other change: a PROPOSED block for SPEC or DESIGN, a direct update for the others, and the new description in the README.
 - Include the ticket ID in the names of work items and in any notes or messages about the work. Decision notes carry no ticket ID.
 - If no ticket ID has been assigned yet, leave the `TICKET-#` placeholder. The developer fills it in later, or gives it to the AI to replace every placeholder.
-- If the project has no tracker, replace each header with `> Project: (name of project)`, omit the ticket link and ticket IDs, and ask the developer for a project description to use instead.
+- If the project has no tracker, replace each header with `> Project:` and the name of the project, with no parentheses, for example `> Project: Booking Portal`. Omit the ticket link and ticket IDs, and ask the developer for a project description to use instead. In the `AGENTS.md` template, delete the words "(from the ticket)" in the Commands line and the line "Always: mention the ticket ID when describing work". Keep the other template text.
+- A presentation README is the exception. A `README.md` whose first line with text starts with an HTML tag or with an image, such as a centered logo in a public repository, keeps that form and needs no header line. The other docs keep their header lines.

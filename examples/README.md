@@ -6,7 +6,7 @@ This folder shows what a project looks like after KEEL is set up and has run for
 |---|---|
 | [`room-booking-api/`](room-booking-api/) | A small API service with no user interface: the 8 required files, a decision note, a session handoff, a pending PROPOSED block, the work board, and a release record |
 
-The project, its code, and its people are invented. The example holds only the documentation, not the code. The docs check script (`scripts/check-docs.mjs`) is also left out: KEEL writes that script for each project in the project's own language. The code paths named in the docs, such as `src/routes/bookings.js`, are absent too, so docs check 4 would report them in this example.
+The project, its code, and its people are invented. The example shows the documentation. Each code file is a stub with no logic, so that the area map paths exist. The files that `package.json` names and `src/generated/` are not included. The docs check script (`scripts/check-docs.mjs`) is a copy of the Node.js reference script, and the docs check of the example passes.
 
 Read the files in this order:
 

@@ -1,0 +1,2 @@
+-- db/migrations/0001_init.sql: a stub for the KEEL example project.
+-- The example shows the docs, not the code, so this file has no statements.

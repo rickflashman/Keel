@@ -1,0 +1,13 @@
+{
+  "name": "room-booking-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node src/server.js",
+    "test": "vitest run",
+    "lint": "eslint src tests",
+    "migrate": "node db/migrate.js",
+    "gen": "node scripts/gen.js"
+  }
+}

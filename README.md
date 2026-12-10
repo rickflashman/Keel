@@ -61,7 +61,7 @@ Version 2.3 has 1 theme: trust the checks, and keep the record. Every change add
 - **A docs check that you can trust.** The check is now a tested script, not a script that each AI session writes again. It gives the same result in each project.
 - **No runtime to install.** If Python or Node.js is installed, the project uses the tested script. If not, the AI writes the same checks in a language that is installed.
 - **It finds what goes stale.** 3 new checks find a requirement with no test, code that changed after your last review, an old handoff, and a retired name that is still in use.
-- **The state of the project in 1 view.** Say "show the status": what is next, what waits for you, what is stale, and if the project is ready for a release.
+- **The state of the project in 1 view.** Say "show the status": what is next, what waits for you, what is stale, and if the project is ready for a release. In GitHub Copilot, type `/keel-check` or say "run the docs check and show test-results/status.md", because Copilot can read "status" as Git status.
 - **Decisions that keep their reasons.** Each decision says what can reverse it. Open questions have IDs, and each approved plan is saved.
 - **A review that is harder to persuade.** The reviewer gets the work, not the argument of the author. Each task names the 1 thing that the AI is least sure about.
 - **Fewer false alarms.** The secrets check accepts placeholders, and it remembers the lines that you checked.

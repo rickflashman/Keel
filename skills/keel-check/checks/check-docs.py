@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Docs check for KEEL 2.3.0
+r"""Docs check for KEEL 2.3.1
 
 The reference docs check in Python. It reads the docs of a project and reports
 form problems. It changes no doc. It needs only Python 3.8 or newer, with no

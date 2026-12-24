@@ -8,7 +8,7 @@
 
 KEEL is a documentation and working standard for AI-developed projects. Like the keel of a ship, it keeps a project steady and on course when the AI tool, the AI model, or the developer changes.
 
-[![Version](https://img.shields.io/badge/version-2.3.0-1f4e8c)](https://github.com/rickflashman/keel/releases)
+[![Version](https://img.shields.io/badge/version-2.3.1-1f4e8c)](https://github.com/rickflashman/keel/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e6b3a)](LICENSE)
 [![Works with](https://img.shields.io/badge/works%20with-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Copilot-4f5b6b)](#install)
 
@@ -64,6 +64,7 @@ Version 2.3 has 1 theme: trust the checks, and keep the record. Every change add
 - **The state of the project in 1 view.** Say "show the status": what is next, what waits for you, what is stale, and if the project is ready for a release. In GitHub Copilot, say "show the KEEL status" or type `/keel-check`, because Copilot can read "status" as Git status.
 - **Decisions that keep their reasons.** Each decision says what can reverse it. Open questions have IDs, and each approved plan is saved.
 - **A review that is harder to persuade.** The reviewer gets the work, not the argument of the author. Each task names the 1 thing that the AI is least sure about.
+- **2.3.1: the rules stay in the project.** The skills now keep a copy of `KEEL.md` in the root folder. A teammate who does not have the skills opens the project and works with the same rules.
 - **Fewer false alarms.** The secrets check accepts placeholders, and it remembers the lines that you checked.
 
 ## What's new in 2.2
@@ -171,13 +172,13 @@ And a few habits the rules enforce:
 
 ## The 6 skills
 
-The same standard, packaged as skills you install once at user level. They work in every project without the file.
+The same standard, packaged as skills you install once at user level. They work in every project, and they keep a copy of `KEEL.md` in its root folder.
 
 | Skill | Task |
 |---|---|
-| `keel` | General: looks at the project, chooses the path (new setup, migration, upgrade, or a switch from the `KEEL.md` file to the installed skill), and does it |
+| `keel` | General: looks at the project, chooses the path (new setup, migration, or upgrade), and does it |
 | `keel-init` | New setup from the templates, for a project with no docs yet |
-| `keel-upgrade` | Migrate existing docs, upgrade an older KEEL version, or switch a project from the `KEEL.md` file to the installed skill (the skill then replaces the file as the reference) |
+| `keel-upgrade` | Migrate existing docs, or upgrade an older KEEL version |
 | `keel-check` | Add or run the docs check script, and write a drift report. On request: a cross-compare review of all docs and the code, or a docs cleanup |
 | `keel-as-built` | The as-built review of existing code: area map, SPEC from code, differences and health |
 | `keel-interview` | The SPEC interview: fill the gaps in `SPEC.md` as PROPOSED blocks |
@@ -227,7 +228,7 @@ It finds the 6 skills in `skills/`, asks which tools to install into, and copies
 curl -fsSL https://raw.githubusercontent.com/rickflashman/keel/main/install.sh | sh
 ```
 
-It clones this repository into `~/.keel/src`, then copies the skills into the folder of every tool whose config folder exists on your machine. Options: `--agents claude,codex,cursor,copilot` to choose the tools, `--project` to install into the current project instead, `--ref v2.3.0` for a release tag, and `--remove` to uninstall. From a clone, run `sh install.sh --source .`.
+It clones this repository into `~/.keel/src`, then copies the skills into the folder of every tool whose config folder exists on your machine. Options: `--agents claude,codex,cursor,copilot` to choose the tools, `--project` to install into the current project instead (this also adds `KEEL.md` to its root folder), `--ref v2.3.1` for a release tag, and `--remove` to uninstall. From a clone, run `sh install.sh --source .`.
 
 Skills folders, user level: Claude Code `~/.claude/skills/`, Codex `~/.agents/skills/`, Cursor `~/.cursor/skills/`, GitHub Copilot `~/.copilot/skills/`. Project level: `.agents/skills/` for Codex, Cursor, and Copilot, and `.claude/skills/` for Claude Code.
 
@@ -254,9 +255,9 @@ Both forms carry the same version and the same rules.
 | Form | How it works | Best for |
 |---|---|---|
 | **File** | Put `KEEL.md` in the project root and tell the AI: *"Read KEEL.md and do what it says."* | A single project, or a team that wants the standard in the repository |
-| **Skill** | Install the 6 KEEL skills once at user level. They work in every project without the file. | A developer who applies KEEL to many projects and wants updates from this repository |
+| **Skill** | Install the 6 KEEL skills once at user level. They add `KEEL.md` to each project. | A developer who applies KEEL to many projects and wants updates from this repository |
 
-When `KEEL.md` is in the project root, it is the authority. A project can switch from the file to the skill at any time (see *Switch to the skill* in `KEEL.md`), and a project set up by the skill can add the file later.
+When `KEEL.md` is in the project root, it is the authority. The skills keep it there, so a developer without the skills works with the same rules. A skill never replaces an edited `KEEL.md` without a question. If you do not want the file in a project, write `KEEL.md` on the "Not used" line of `AGENTS.md`.
 
 **Token cost:** `KEEL.md` is large (about 125 KB). An AI reads it once, at setup. After setup, each session loads only `AGENTS.md` (about 1,000 words) and the docs it needs for the task. The skills read sections of the standard only when they need them.
 
@@ -265,6 +266,7 @@ When `KEEL.md` is in the project root, it is the authority. A project can switch
 ```
 KEEL.md                      The standard: the single source of truth
 skills/<name>/SKILL.md       The 6 skills (generated; do not edit by hand)
+skills/<name>/KEEL.md        The full standard, which the skill keeps in the root folder of a project (generated)
 skills/<name>/references/    Sections of KEEL.md a skill reads on demand (generated)
 skills/<name>/templates/     The starter templates, 1 file each (generated)
 skills/<name>/checks/        The 2 reference docs check scripts, in 4 skills (generated)

@@ -1,4 +1,4 @@
-# KEEL 2.3.0: rules
+# KEEL 2.3.1: rules
 
 Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 

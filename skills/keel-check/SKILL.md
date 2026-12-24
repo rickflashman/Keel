@@ -1,30 +1,31 @@
 ---
 name: keel-check
-description: "KEEL 2.3.0 docs check, drift report, and on-request reviews. Writes or runs the project's docs check script (AGENTS.md size and stamp, handoff size and carried bullets, AC coverage in the release checklist, broken paths and links, unlisted docs, headers, stray doc versions, stale PROPOSED blocks, secrets) and writes the read-only drift report (SPEC with no code, code with no SPEC, ACs with no test, stale doc sections). Only when the developer asks: a cross-compare review of all docs and the code, or a docs cleanup. Use in a KEEL project when the developer runs keel-check (/keel:keel-check or /keel-check), says 'run the docs check', 'show the status', 'run a drift report', 'run a cross-compare review', 'run a docs cleanup', or before a release."
+description: "KEEL 2.3.1 docs check, drift report, and on-request reviews. Writes or runs the project's docs check script (AGENTS.md size and stamp, handoff size and carried bullets, AC coverage in the release checklist, broken paths and links, unlisted docs, headers, stray doc versions, stale PROPOSED blocks, secrets) and writes the read-only drift report (SPEC with no code, code with no SPEC, ACs with no test, stale doc sections). Only when the developer asks: a cross-compare review of all docs and the code, or a docs cleanup. Use in a KEEL project when the developer runs keel-check (/keel:keel-check or /keel-check), says 'run the docs check', 'show the status', 'run a drift report', 'run a cross-compare review', 'run a docs cleanup', or before a release."
 argument-hint: "[docs | drift | both | cross-compare | cleanup]"
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   source: "https://github.com/rickflashman/keel"
 ---
-# KEEL 2.3.0: docs check, drift report, and on-request reviews
+# KEEL 2.3.1: docs check, drift report, and on-request reviews
 
-Run the documentation checks of KEEL version 2.3.0 (December 8, 2026), https://github.com/rickflashman/keel. All of them are defined below.
+Run the documentation checks of KEEL version 2.3.1 (December 24, 2026), https://github.com/rickflashman/keel. All of them are defined below.
 
 If the developer gave instructions with the command, follow them: $ARGUMENTS
 
 ## Which task
 
-- **Docs check** and **drift report:** steps 1 to 4 below. With no other instruction, run both.
-- **Cross-compare review** or **docs cleanup:** only when the developer asks for it by name. They use many tokens. Do step 1, then follow *Cross-compare review and docs cleanup* below.
+- **Docs check** and **drift report:** steps 1 to 5 below. With no other instruction, run both.
+- **Cross-compare review** or **docs cleanup:** only when the developer asks for it by name. They use many tokens. Do step 1, then follow *Cross-compare review and docs cleanup* below, then do step 4.
 
 ## Steps
 
 1. **Confirm the project uses KEEL.** `AGENTS.md` has an `Aligned to KEEL` stamp (or an older *AI-PROJECT-DOCS-STANDARD* stamp). If not, stop and tell the developer to run `keel` first.
 2. **Docs check.** Find the script in the area map row *Docs* in `docs/ARCHITECTURE.md`. If it does not exist, copy or port a reference script as the definition below says (the reference scripts are `checks/check-docs.py` and `checks/check-docs.mjs` in this skill's folder), add its row to the area map and its command to the Testing section, then run it. If it exists, run it and compare its header comment with the list below; propose any missing check to the developer before you add it. If the script reports that it is from an older KEEL version than the stamp in `AGENTS.md`, update it first: replace a Python or JavaScript script with the reference script, and update a script in another language to the list below. Report the result from `test-results/docs.md`, with the exit code. Never weaken a check to make it pass.
 3. **Drift report.** Write it as the definition below says: each finding with its certainty, never averaged. It changes nothing. Put it in the task summary; lasting findings go to `docs/RESEARCH.md` (create it from the standard if needed).
-4. **Report** with the task summary from the `docs/PLAN.md` Definition of done. A check you could not run is "Not run: reason", never passed.
+4. **Keep `KEEL.md` in the project** (see *The project copy* at the end of this file).
+5. **Report** with the task summary from the `docs/PLAN.md` Definition of done. A check you could not run is "Not run: reason", never passed.
 
-When the developer asked for only 1 of the 2 checks, do that one. Before a release, both run (rule 6 in `references/standard.md`).
+When the developer asked for only 1 of the 2 checks, do that one, then do steps 4 and 5. Before a release, both run (rule 6 in `references/standard.md`).
 
 ## Docs check and drift report
 
@@ -117,6 +118,23 @@ These 2 reviews read every doc, and the cross-compare review also reads the code
 - Delete Known traps that are no longer true. In `RESEARCH.md`, mark such entries "Outdated (date)", as its template says.
 - Limits: write PROPOSED blocks for accepted SPEC and DESIGN text. Never delete `RESEARCH.md` entries. Never edit decision notes, old `CHANGELOG.md` entries, `docs/archive/` (except to remove a secret, rule 7), or `KEEL.md`.
 - Run the docs check, and end with the task summary. List each removal under Docs updated.
+
+## The project copy
+
+**The project copy:** `KEEL.md` stays in the root folder of each KEEL project, so a developer without the KEEL skill works with the same rules. Each KEEL skill has a full copy of `KEEL.md` in its own folder. In a project with a KEEL stamp (a new setup or a migration adds it), each skill does this step 1 time: after its other changes, and before the Initialization checklist and the report. This includes a run that finds that the project is up to date. A run of the skill is the developer's permission for this step only.
+
+Use the first case below that applies. Copy the file with a copy command, with no change, and do not read the full file. To see a difference, use a compare command. Different line endings are not a difference. Name a new or replaced file in the report, and each kept file of cases 5 to 8. If the developer declined the plan of an upgrade or a migration, do not replace the file.
+
+1. `KEEL.md` is on the "Not used" line of `AGENTS.md`: do nothing. The skill is then the reference.
+2. `KEEL.md` is on the "Kept as is" line of `AGENTS.md`: the developer chose to keep the project's own file. Do nothing.
+3. The root folder has no `KEEL.md`: add the copy, and do not ask. If the stamp is older than the skill, the file is newer than the docs until the next upgrade: tell the developer to run `keel-upgrade`. If the stamp is newer than the skill, do not add the copy: tell the developer to update the skill.
+4. The 2 files are the same: do nothing.
+5. The project file has a newer version than the skill: keep it, and tell the developer to update the skill.
+6. The 2 files have the same version but different text: the project file has edits. Keep it, and tell the developer.
+7. The project file has an older version, or no version line, and the task is not `keel`, `keel-init`, or `keel-upgrade`: keep it, and tell the developer to run `keel-upgrade`.
+8. The project file has an older version, or no version line, in `keel`, `keel-init`, or `keel-upgrade`: compare it with the release of its own version, at `https://raw.githubusercontent.com/rickflashman/keel/v<version>/KEEL.md`. Save the release outside the project.
+   - They are the same: replace the project file. Name this in the plan. If there is no plan, tell the developer in the report.
+   - They differ, or you cannot get the release, or the file has no version line: show the differences that you found, and ask about this file separately. Approval of the plan is not an answer to this question. The choices are: replace the file; replace it and move the project's own rules to the Conventions of `AGENTS.md`; or keep it. To keep it, add `KEEL.md (edited)` to the "Kept as is" line, so that no skill asks again, and say in the report that the file is older than the docs.
 
 ---
 

@@ -1,4 +1,4 @@
-# KEEL 2.3.0: checklist
+# KEEL 2.3.1: checklist
 
 Reference for the `keel` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
@@ -19,4 +19,5 @@ After a new setup, a migration, or an upgrade, confirm each item and report any 
 - [ ] After a new setup or a migration: no PROPOSED blocks exist, unless a migration or the as-built review created them. On every path, each pending PROPOSED block is listed in the report and in `HANDOFF.md` under Waiting.
 - [ ] No file contains secrets or customer data, and `.gitignore` excludes `.env` and `test-results/` if the project uses version control.
 - [ ] After a migration: no Superseded content was migrated, and `docs/archive/INDEX.md` lists every archived file.
-- [ ] No existing file was overwritten without the developer's approval, and `KEEL.md` was not deleted, renamed, moved, or modified, except by a switch to the skill on the developer's explicit instruction.
+- [ ] No existing file was overwritten without the developer's approval, and `KEEL.md` was not deleted, renamed, moved, or modified, except as *The project copy* says (see *Authority and file handling*).
+- [ ] `KEEL.md` is in the root folder with this skill's version, unless it is on the `AGENTS.md` "Not used" line or "Kept as is" line, or the report says why the file has another version.

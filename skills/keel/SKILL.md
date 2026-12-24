@@ -1,22 +1,22 @@
 ---
 name: keel
-description: "KEEL 2.3.0, the documentation and working standard for AI-developed projects. Sets up, migrates, or upgrades a project's docs (README, SPEC, ARCHITECTURE, PLAN, RELEASE-CHECKLIST, AGENTS.md) and chooses the right path on its own. Use when the developer runs the keel skill (/keel:keel or /keel), says 'apply KEEL', 'set up KEEL', or 'upgrade to the latest KEEL', or is not sure which KEEL task they need. Task skills: keel-init, keel-upgrade, keel-check, keel-as-built, keel-interview."
+description: "KEEL 2.3.1, the documentation and working standard for AI-developed projects. Sets up, migrates, or upgrades a project's docs (README, SPEC, ARCHITECTURE, PLAN, RELEASE-CHECKLIST, AGENTS.md) and chooses the right path on its own. Use when the developer runs the keel skill (/keel:keel or /keel), says 'apply KEEL', 'set up KEEL', or 'upgrade to the latest KEEL', or is not sure which KEEL task they need. Task skills: keel-init, keel-upgrade, keel-check, keel-as-built, keel-interview."
 disable-model-invocation: true
-argument-hint: "[init | upgrade | switch | check | as-built | interview | free text]"
+argument-hint: "[init | upgrade | check | as-built | interview | free text]"
 metadata:
-  version: "2.3.0"
+  version: "2.3.1"
   source: "https://github.com/rickflashman/keel"
 ---
-# KEEL 2.3.0
+# KEEL 2.3.1
 
-A documentation and working standard for AI-developed projects. Version 2.3.0 (December 8, 2026), https://github.com/rickflashman/keel.
+A documentation and working standard for AI-developed projects. Version 2.3.1 (December 24, 2026), https://github.com/rickflashman/keel.
 
 Like the keel of a ship, it keeps a project steady and on course when the AI tool, the AI model, or the developer changes. It keeps the AI's work organized, supportable, and token-efficient. This is the general skill: it looks at the project, chooses the right path, and does it. The developer may also call 1 task directly:
 
 | Skill | Task |
 |---|---|
 | `keel-init` | New setup from the templates, for a project with no docs yet |
-| `keel-upgrade` | Migrate existing docs, upgrade an older KEEL version, or switch a project from the `KEEL.md` file to this installed skill (the skill then replaces the file as the reference) |
+| `keel-upgrade` | Migrate existing docs, or upgrade an older KEEL version |
 | `keel-check` | Add or run the docs check script, write a drift report, and, on request, run a cross-compare review or a docs cleanup |
 | `keel-as-built` | The as-built review: area map, SPEC from code, differences and health |
 | `keel-interview` | The SPEC interview: fill the gaps in `SPEC.md` as PROPOSED blocks |
@@ -25,11 +25,11 @@ If the developer gave extra instructions with the command, follow them: $ARGUMEN
 
 ## How to use this skill
 
-1. Read *Initialization rules* below and choose 1 path: Upgrade, Migration, New setup, or Switch to the skill. Tell the developer which path you chose and why before you continue.
+1. Read *Initialization rules* below and choose 1 path: Upgrade, Migration, or New setup. Tell the developer which path you chose and why before you continue.
 2. For a Migration or an Upgrade, read `references/migration.md` and follow it. `references/changelog.md` lists the changes in each version. For a Migration, first read `references/files.md`.
 3. For a New setup, first read `references/files.md`: the folder layout, the documentation files, and the tracker link. Then create the files from `templates/` (guidance: `templates/README.md`), in the numbered order of the documentation files table.
-4. When the path is complete, run `references/checklist.md` and report. Then make the offers that the After the path rule names: the as-built review and the SPEC interview.
-5. The developer approves before any existing file changes. Never delete, rename, move, or modify `KEEL.md` without the developer's explicit instruction.
+4. At the end of the path, add or update `KEEL.md` in the root folder of the project (see *The project copy* in Authority and file handling below). Then run `references/checklist.md` and report. Then make the offers that the After the path rule names: the as-built review and the SPEC interview.
+5. The developer approves before any existing file changes. Never delete, rename, move, or modify the project's `KEEL.md`, except as *The project copy* says.
 
 The rest of this file is the part of the standard that every path needs: authority, the initialization rules, the docs check, and the stronger checks question. The working rules (rule 1 to rule 11), the risk classes, and project skills are in `references/rules.md`. Read it only when a step or a template names a rule and you need its full text.
 
@@ -37,9 +37,24 @@ The rest of this file is the part of the standard that every path needs: authori
 
 When `KEEL.md` is in the project root, it is the authoritative reference for project structure, documentation standards, naming conventions, required, recommended, and optional artifacts, and templates and seed content, including for documentation created later. Direct developer instructions and explicit project-specific requirements override it. When project docs disagree with each other, the Precedence list in `AGENTS.md` says which one wins.
 
-AI assistants may read and use the file, but must not delete, rename, move, modify, archive, or otherwise manage it without direct, explicit developer instruction. The developer controls its location and lifecycle, and may ask an AI assistant to update it.
+AI assistants may read and use the file, but must not delete, rename, move, modify, archive, or otherwise manage it without direct, explicit developer instruction. The only exception is a KEEL skill that adds or replaces the project copy, as *The project copy* below says. The developer controls its location and lifecycle, and may ask an AI assistant to update it.
 
-When `KEEL.md` is absent and the KEEL skill is installed, the skill is the reference for the same things. When both are present, `KEEL.md` wins; if their versions differ, tell the developer before you continue.
+When `KEEL.md` is absent and the KEEL skill is installed, the skill is the reference for the same things. When both are present, `KEEL.md` wins; if their versions differ, tell the developer before you continue, unless `KEEL.md` is on the "Kept as is" line of `AGENTS.md`. In an Upgrade or a Migration, the newer version is the reference.
+
+**The project copy:** `KEEL.md` stays in the root folder of each KEEL project, so a developer without the KEEL skill works with the same rules. Each KEEL skill has a full copy of `KEEL.md` in its own folder. In a project with a KEEL stamp (a new setup or a migration adds it), each skill does this step 1 time: after its other changes, and before the Initialization checklist and the report. This includes a run that finds that the project is up to date. A run of the skill is the developer's permission for this step only.
+
+Use the first case below that applies. Copy the file with a copy command, with no change, and do not read the full file. To see a difference, use a compare command. Different line endings are not a difference. Name a new or replaced file in the report, and each kept file of cases 5 to 8. If the developer declined the plan of an upgrade or a migration, do not replace the file.
+
+1. `KEEL.md` is on the "Not used" line of `AGENTS.md`: do nothing. The skill is then the reference.
+2. `KEEL.md` is on the "Kept as is" line of `AGENTS.md`: the developer chose to keep the project's own file. Do nothing.
+3. The root folder has no `KEEL.md`: add the copy, and do not ask. If the stamp is older than the skill, the file is newer than the docs until the next upgrade: tell the developer to run `keel-upgrade`. If the stamp is newer than the skill, do not add the copy: tell the developer to update the skill.
+4. The 2 files are the same: do nothing.
+5. The project file has a newer version than the skill: keep it, and tell the developer to update the skill.
+6. The 2 files have the same version but different text: the project file has edits. Keep it, and tell the developer.
+7. The project file has an older version, or no version line, and the task is not `keel`, `keel-init`, or `keel-upgrade`: keep it, and tell the developer to run `keel-upgrade`.
+8. The project file has an older version, or no version line, in `keel`, `keel-init`, or `keel-upgrade`: compare it with the release of its own version, at `https://raw.githubusercontent.com/rickflashman/keel/v<version>/KEEL.md`. Save the release outside the project.
+   - They are the same: replace the project file. Name this in the plan. If there is no plan, tell the developer in the report.
+   - They differ, or you cannot get the release, or the file has no version line: show the differences that you found, and ask about this file separately. Approval of the plan is not an answer to this question. The choices are: replace the file; replace it and move the project's own rules to the Conventions of `AGENTS.md`; or keep it. To keep it, add `KEEL.md (edited)` to the "Kept as is" line, so that no skill asks again, and say in the report that the file is older than the docs.
 
 ## Initialization rules
 
@@ -47,9 +62,8 @@ When `KEEL.md` is absent and the KEEL skill is installed, the skill is the refer
   - **Upgrade:** `AGENTS.md` (or `CLAUDE.md` before 1.2.0) has a version stamp older than this skill's version. A stamp that names *AI-PROJECT-DOCS-STANDARD* is an older version of this standard (KEEL 1.x). Follow the upgrade-only path in `references/migration.md`.
   - **Migration:** the project has any file that the Inventory step would find, even a single `README.md` or rules file. A project with a stamp is never a Migration: it is an Upgrade, or it is up to date. A file outside the standard in such a project, such as a package README, is a candidate to absorb (see `references/files.md`). Follow `references/migration.md`.
   - **New setup:** the project has none of these. Create the files from the templates in `templates/` (guidance: `templates/README.md`).
-  - **Switch to the skill:** the KEEL skill is running, `KEEL.md` is in the root folder, and the developer asked to switch. Run the Upgrade path first if the stamp is older than the skill's version. Then set the stamp to the skill's version and, only on the developer's explicit instruction, delete `KEEL.md` or move it where the developer says. Report what changed.
 
-  If the root folder also holds `AI-PROJECT-DOCS-STANDARD.md`, it is an older version of this standard: follow this skill, and tell the developer. When the upgrade is complete, ask the developer once whether to delete the old file; do not delete, move, or archive it without that answer. Tell the developer which path you chose and why before you continue. If the stamp is this skill's version and there is nothing to bring in, say that the project is up to date, and stop.
+  If the root folder also holds `AI-PROJECT-DOCS-STANDARD.md`, it is an older version of this standard: follow this skill, and tell the developer. When the upgrade is complete, ask the developer once whether to delete the old file; do not delete, move, or archive it without that answer. Tell the developer which path you chose and why before you continue. If the stamp is this skill's version and there is nothing to bring in, say that the project is up to date, and stop. A KEEL skill first does *The project copy* step (see *Authority and file handling*).
 - **Missing information:** Before you create any file, ask the developer these 3 questions together, and wait for the answers. If the AI tool has an interactive question tool, use it: 1 question for each item, with free text for items 1 and 2, and the choices Yes and No for item 3. If it has no such tool, send this message as plain chat text. Skip only a question the developer already answered. Never take the project name from the folder name. If the developer does not answer an item, leave its placeholder.
 
       Before I create the files, 3 questions:

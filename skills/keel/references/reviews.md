@@ -1,4 +1,4 @@
-# KEEL 2.3.0: reviews
+# KEEL 2.3.1: reviews
 
 Reference for the `keel` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 

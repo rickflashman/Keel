@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-Docs check for KEEL 2.3.0
+Docs check for KEEL 2.3.1
 
 The reference docs check in JavaScript. It reads the docs of a project and
 reports form problems. It changes no doc. It needs only Node.js 18 or newer,
@@ -184,7 +184,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HEADER_LINE = "Docs check for KEEL 2.3.0"; // the first line of the comment above
+const HEADER_LINE = "Docs check for KEEL 2.3.1"; // the first line of the comment above
 
 // The file names of the standard (KEEL.md, The documentation files).
 const STANDARD_DOCS = [

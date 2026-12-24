@@ -2,7 +2,7 @@
 
 A documentation and working standard for AI-developed projects.
 
-Version 2.3.0 (December 8, 2026) - Rick Flashman. Formerly the AI Project Documentation Standard (1.0.0 to 1.5.1).
+Version 2.3.1 (December 24, 2026) - Rick Flashman. Formerly the AI Project Documentation Standard (1.0.0 to 1.5.1).
 
 ## Overview
 
@@ -28,30 +28,45 @@ This document has three uses:
 
 1. A developer puts `KEEL.md` in the project's root folder.
 2. The AI reads it, checks the project (see Check first), and then sets up, migrates, or upgrades the documentation.
-3. Afterward, the developer may keep, move, archive, or delete the file. *Authority and file handling* says which reference the AI follows in each case.
+3. Afterward, the file stays in the root folder, so each developer and each AI tool has the rules, also without the KEEL skill. *Authority and file handling* says how a skill keeps this copy current, and how a project can refuse the file.
 
 ## The KEEL skill
 
-The standard is also packaged as 6 skills, generated from this file by the maintainer's build script, with the same version. A developer installs them once at user level, and they work in every project without this file. Each skill is 1 task; `keel` is the general one for a developer who is not sure which task they need, or who wants to bring a project to the newest version.
+The standard is also packaged as 6 skills, generated from this file by the maintainer's build script, with the same version. A developer installs them once at user level, and they work in every project. Each skill has a full copy of this file and keeps it in the root folder of the project (see *Authority and file handling*). Each skill is 1 task; `keel` is the general one for a developer who is not sure which task they need, or who wants to bring a project to the newest version.
 
 | Skill | Task |
 |---|---|
-| `keel` | Looks at the project, chooses the path (new setup, migration, upgrade, or a switch from the `KEEL.md` file to the installed skill), and does it |
+| `keel` | Looks at the project, chooses the path (new setup, migration, or upgrade), and does it |
 | `keel-init` | New setup from the templates, for a project with no docs yet |
-| `keel-upgrade` | Migrate existing docs, upgrade an older version, or switch a project from the `KEEL.md` file to the installed skill (the skill then replaces the file as the reference) |
+| `keel-upgrade` | Migrate existing docs, or upgrade an older version |
 | `keel-check` | Add or run the docs check script, write a drift report, and, on request, run a cross-compare review or a docs cleanup |
 | `keel-as-built` | The as-built review |
 | `keel-interview` | The SPEC interview |
 
-The skills install as a Claude Code plugin, with `npx skills add`, or with `install.sh`, for Claude Code, Codex, Cursor, and GitHub Copilot. The `README.md` of the repository has the install and update steps. A project that uses this file can switch to the skill at any time (see *Switch to the skill* under Initialization rules), and a project set up by the skill can add this file later; the one in the root folder is then the authority.
+The skills install as a Claude Code plugin, with `npx skills add`, or with `install.sh`, for Claude Code, Codex, Cursor, and GitHub Copilot. The `README.md` of the repository has the install and update steps. The file in the root folder of the project is the authority, for a project set up by a skill too.
 
 ## Authority and file handling
 
 When `KEEL.md` is in the project root, it is the authoritative reference for project structure, documentation standards, naming conventions, required, recommended, and optional artifacts, and templates and seed content, including for documentation created later. Direct developer instructions and explicit project-specific requirements override it. When project docs disagree with each other, the Precedence list in `AGENTS.md` says which one wins.
 
-AI assistants may read and use the file, but must not delete, rename, move, modify, archive, or otherwise manage it without direct, explicit developer instruction. The developer controls its location and lifecycle, and may ask an AI assistant to update it.
+AI assistants may read and use the file, but must not delete, rename, move, modify, archive, or otherwise manage it without direct, explicit developer instruction. The only exception is a KEEL skill that adds or replaces the project copy, as *The project copy* below says. The developer controls its location and lifecycle, and may ask an AI assistant to update it.
 
-When `KEEL.md` is absent and the KEEL skill is installed, the skill is the reference for the same things. When both are present, `KEEL.md` wins; if their versions differ, tell the developer before you continue.
+When `KEEL.md` is absent and the KEEL skill is installed, the skill is the reference for the same things. When both are present, `KEEL.md` wins; if their versions differ, tell the developer before you continue, unless `KEEL.md` is on the "Kept as is" line of `AGENTS.md`. In an Upgrade or a Migration, the newer version is the reference.
+
+**The project copy:** `KEEL.md` stays in the root folder of each KEEL project, so a developer without the KEEL skill works with the same rules. Each KEEL skill has a full copy of `KEEL.md` in its own folder. In a project with a KEEL stamp (a new setup or a migration adds it), each skill does this step 1 time: after its other changes, and before the Initialization checklist and the report. This includes a run that finds that the project is up to date. A run of the skill is the developer's permission for this step only.
+
+Use the first case below that applies. Copy the file with a copy command, with no change, and do not read the full file. To see a difference, use a compare command. Different line endings are not a difference. Name a new or replaced file in the report, and each kept file of cases 5 to 8. If the developer declined the plan of an upgrade or a migration, do not replace the file.
+
+1. `KEEL.md` is on the "Not used" line of `AGENTS.md`: do nothing. The skill is then the reference.
+2. `KEEL.md` is on the "Kept as is" line of `AGENTS.md`: the developer chose to keep the project's own file. Do nothing.
+3. The root folder has no `KEEL.md`: add the copy, and do not ask. If the stamp is older than the skill, the file is newer than the docs until the next upgrade: tell the developer to run `keel-upgrade`. If the stamp is newer than the skill, do not add the copy: tell the developer to update the skill.
+4. The 2 files are the same: do nothing.
+5. The project file has a newer version than the skill: keep it, and tell the developer to update the skill.
+6. The 2 files have the same version but different text: the project file has edits. Keep it, and tell the developer.
+7. The project file has an older version, or no version line, and the task is not `keel`, `keel-init`, or `keel-upgrade`: keep it, and tell the developer to run `keel-upgrade`.
+8. The project file has an older version, or no version line, in `keel`, `keel-init`, or `keel-upgrade`: compare it with the release of its own version, at `https://raw.githubusercontent.com/rickflashman/keel/v<version>/KEEL.md`. Save the release outside the project.
+   - They are the same: replace the project file. Name this in the plan. If there is no plan, tell the developer in the report.
+   - They differ, or you cannot get the release, or the file has no version line: show the differences that you found, and ask about this file separately. Approval of the plan is not an answer to this question. The choices are: replace the file; replace it and move the project's own rules to the Conventions of `AGENTS.md`; or keep it. To keep it, add `KEEL.md (edited)` to the "Kept as is" line, so that no skill asks again, and say in the report that the file is older than the docs.
 
 ## Initialization rules
 
@@ -59,9 +74,8 @@ When `KEEL.md` is absent and the KEEL skill is installed, the skill is the refer
   - **Upgrade:** `AGENTS.md` (or `CLAUDE.md` before 1.2.0) has a version stamp older than this document's version. A stamp that names *AI-PROJECT-DOCS-STANDARD* is an older version of this document (KEEL 1.x). Follow the upgrade-only path in *Migrating or upgrading an existing project* (near the end of this document).
   - **Migration:** the project has any file that the Inventory step would find, even a single `README.md` or rules file. A project with a stamp is never a Migration: it is an Upgrade, or it is up to date. A file outside the standard in such a project, such as a package README, is a candidate to absorb (see *The documentation files*). Follow *Migrating or upgrading an existing project*.
   - **New setup:** the project has none of these. Create the files from the templates.
-  - **Switch to the skill:** the KEEL skill is running, `KEEL.md` is in the root folder, and the developer asked to switch. Run the Upgrade path first if the stamp is older than the skill's version. Then set the stamp to the skill's version and, only on the developer's explicit instruction, delete `KEEL.md` or move it where the developer says. Report what changed.
 
-  If the root folder also holds `AI-PROJECT-DOCS-STANDARD.md`, it is an older version of this document: follow this file, and tell the developer. When the upgrade is complete, ask the developer once whether to delete the old file; do not delete, move, or archive it without that answer. Tell the developer which path you chose and why before you continue. If the stamp is this document's version and there is nothing to bring in, say that the project is up to date, and stop.
+  If the root folder also holds `AI-PROJECT-DOCS-STANDARD.md`, it is an older version of this document: follow this file, and tell the developer. When the upgrade is complete, ask the developer once whether to delete the old file; do not delete, move, or archive it without that answer. Tell the developer which path you chose and why before you continue. If the stamp is this document's version and there is nothing to bring in, say that the project is up to date, and stop. A KEEL skill first does *The project copy* step (see *Authority and file handling*).
 - **Missing information:** Before you create any file, ask the developer these 3 questions together, and wait for the answers. If the AI tool has an interactive question tool, use it: 1 question for each item, with free text for items 1 and 2, and the choices Yes and No for item 3. If it has no such tool, send this message as plain chat text. Skip only a question the developer already answered. Never take the project name from the folder name. If the developer does not answer an item, leave its placeholder.
 
       Before I create the files, 3 questions:
@@ -86,7 +100,7 @@ When `KEEL.md` is absent and the KEEL skill is installed, the skill is the refer
 
 ```
 project/
-├── KEEL.md                 (this file, or the KEEL skill in its place; retained at the developer's discretion)
+├── KEEL.md                 (this file: the standard; it stays here, also when the KEEL skill is installed)
 ├── README.md
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -151,7 +165,7 @@ The docs check script (see *Docs check and drift report*) lives where the projec
 
 **Sections that do not apply:** Create every required file and keep all its headings. If a section does not apply, say why in the file. Example: the `ARCHITECTURE.md` Auth & security section says the project has no authentication.
 
-**Files a developer removes:** A developer may decide not to use a file from this document, even a required one. That decision overrides this document. List each such file on the "Not used" line of the `AGENTS.md` Docs list. Never recreate a file on that line, and never report it as missing. If a file from this document is missing and is not on that line, ask the developer once whether to recreate it, and record the answer there.
+**Files a developer removes:** A developer may decide not to use a file from this document, even a required one. That decision overrides this document. List each such file on the "Not used" line of the `AGENTS.md` Docs list. Never recreate a file on that line, and never report it as missing. If a file from this document is missing and is not on that line, ask the developer once whether to recreate it, and record the answer there. `KEEL.md` is the exception: a KEEL skill adds it without a question (see *Authority and file handling*).
 
 **Doc files outside the standard:** A migration brings existing docs into the standard at setup. After setup, new doc files can still appear: a notes file, a Word or PDF file, a wiki export, or a second README. When the AI finds such a file, inside or outside `docs/`, it offers to absorb it. Do not link to the file as a source instead. To absorb a file, follow migration steps 3 to 7 for that file only (see *Migrating or upgrading an existing project*): resolve currency, map the current content to its target docs, get approval, move the content, and archive the original in `docs/archive/` with a row in `INDEX.md`. Then update every link to the file. If the developer declines, list the file on the "Kept as is" line of the `AGENTS.md` Docs list, and do not offer again. The docs check flags these files (check 5).
 
@@ -573,7 +587,7 @@ Before calling a task done:
 AI working rules for every AI tool on this project; CLAUDE.md and .github/copilot-instructions.md only point here. At most 120 lines and 1,200 words.
 
 ## Project documentation standard
-- Aligned to KEEL 2.3.0 (https://github.com/rickflashman/keel).
+- Aligned to KEEL 2.3.1 (https://github.com/rickflashman/keel).
 - Authority for the doc structure: `KEEL.md` in the project root, else the KEEL skill, else the existing docs; read it before you change that structure. Never change, move, or delete `KEEL.md` unasked.
 - Precedence, highest first: direct developer instruction > docs/decisions/ > SPEC.md and DESIGN.md (accepted text, not PROPOSED blocks) > ARCHITECTURE.md and PLAN.md > RUNBOOK.md, USER-GUIDE.md, and MOCKUP.md (mockups only) > HANDOFF.md and RESEARCH.md > CHANGELOG.md (history only) > the code (evidence only) > docs/archive/ (never a source).
 
@@ -929,7 +943,8 @@ After a new setup, a migration, or an upgrade, confirm each item and report any 
 - [ ] After a new setup or a migration: no PROPOSED blocks exist, unless a migration or the as-built review created them. On every path, each pending PROPOSED block is listed in the report and in `HANDOFF.md` under Waiting.
 - [ ] No file contains secrets or customer data, and `.gitignore` excludes `.env` and `test-results/` if the project uses version control.
 - [ ] After a migration: no Superseded content was migrated, and `docs/archive/INDEX.md` lists every archived file.
-- [ ] No existing file was overwritten without the developer's approval, and `KEEL.md` was not deleted, renamed, moved, or modified, except by a switch to the skill on the developer's explicit instruction.
+- [ ] No existing file was overwritten without the developer's approval, and `KEEL.md` was not deleted, renamed, moved, or modified, except as *The project copy* says (see *Authority and file handling*).
+- [ ] `KEEL.md` is in the root folder with this document's version, unless it is on the `AGENTS.md` "Not used" line or "Kept as is" line, or the report says why the file has another version.
 
 ## Migrating or upgrading an existing project
 
@@ -938,7 +953,7 @@ Use this section when the project already has documentation: another format, a s
 **Upgrade only:** If the project already follows an older version of this standard, do steps 1, 8, and 9. A version block for an older stamp can name other steps to run.
 
 1. **Back up.** Confirm with the developer that a backup or version-control commit exists. If not, copy the existing documentation to a folder outside the project and tell the developer where it is. If you cannot write outside the project, say so, and continue only when the developer agrees.
-2. **Inventory.** Scan the whole project, including subfolders, for `.md`, `.txt`, `.rst`, `.adoc`, and similar text files, plus `.docx` and `.pdf` files you can read. Include rules files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.github/copilot-instructions.md`, `.github/instructions/`), decision records, test plans, QA or release checklists, user manuals or help pages, runbooks, wiki exports, TODO lists, changelogs, and release notes. Skip `KEEL.md` itself, `docs/archive/`, and dependency, build, and version-control folders (such as `node_modules`, `vendor`, `dist`, `bin`, `obj`, and `.git`). Do not read or migrate a developer's personal rules file outside the project, such as `~/.claude/CLAUDE.md`. List any file you could not read and ask how to handle it.
+2. **Inventory.** Scan the whole project, including subfolders, for `.md`, `.txt`, `.rst`, `.adoc`, and similar text files, plus `.docx` and `.pdf` files you can read. Include rules files (`CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.github/copilot-instructions.md`, `.github/instructions/`), decision records, test plans, QA or release checklists, user manuals or help pages, runbooks, wiki exports, TODO lists, changelogs, and release notes. Skip `KEEL.md` itself, the folders of installed KEEL skills (such as `.claude/skills/keel*` and `.agents/skills/keel*`), `docs/archive/`, and dependency, build, and version-control folders (such as `node_modules`, `vendor`, `dist`, `bin`, `obj`, and `.git`). Do not read or migrate a developer's personal rules file outside the project, such as `~/.claude/CLAUDE.md`. List any file you could not read and ask how to handle it.
 3. **Resolve currency.** Group the inventory by topic. For each topic with two or more sources, find the current source. Use these signals, strongest first:
    1. A direct statement from the developer.
    2. An explicit marker: "superseded", "deprecated", "obsolete", "old", "replaced by", or a link from a newer file.
@@ -977,13 +992,15 @@ Use this section when the project already has documentation: another format, a s
       - Never change accepted `SPEC.md` or `DESIGN.md` text: only their headings and guidance lines are template text. Never edit a decision note, an old `CHANGELOG.md` entry, or a file in `docs/archive/` (except to remove a secret, rule 7).
    4. **Docs check.** If the project has no docs check script, copy or port it as *Docs check and drift report* says, at the path that the area map names, else where the project keeps its tests (see *Folder layout*). Add its row to the area map, or correct the row that is there. For a script in Python or JavaScript that exists: replace it with the reference script of this version, at the same path. If the project added a check, add it again after the 12 checks, and name it in the report. For a script in another language: a Changelog entry names the checks that its version changed on its Docs check line. Change those checks first. Then compare the header comment of the docs check script with the list in *Docs check and drift report*, and add, change, or remove checks to match. A check that the project added is not in that list: keep it, put its line after the 12 checks in the header comment, and name it in the report. Update the comment, and set the version in its first line.
    5. **Questions and offers.** Ask each question that this document asks at setup, if the docs do not hold the answer. The docs hold the answers in these places: the tracker and the project name in the header lines, the UI answer in `DESIGN.md` (the file exists or it does not), and the stronger checks answer (rule 9) on the Testing line of `ARCHITECTURE.md`. Tell the developer, in 1 line each, what the newer Changelog entries add that the developer must ask for or decide: on-request reviews, optional rules, and optional template lines.
-   6. **Approve and apply.** Show the developer the planned changes and wait for approval, as in Get approval (step 5 of this section). Then apply them, check `.gitignore` (rule 7), and set the stamp to this document's version, in the form of the `AGENTS.md` template. Run the docs check last, after the stamp is set and the Waiting bullets of step 9 are written.
-9. **Report** what moved where, what was inferred, which Superseded content was not migrated and what replaced it, what was left unmapped, and any conflicts. Also list, with file names, each superseded approach that the code still appears to use (possible dead code or an unfinished change). After an upgrade-only path, report instead each file that changed with its changes, each project difference that you kept (step 8), the questions and the offers, and the result of the docs check. On every path, add each question that is still open to the handoff file as a dated Waiting bullet (rule 5), and do not change its Last updated line. Run the Initialization checklist and mark any item that does not pass. Then continue with *After the path* (Initialization rules).
+   6. **Approve and apply.** Show the developer the planned changes and wait for approval, as in Get approval (step 5 of this section). When a KEEL skill does the upgrade, the plan also names what happens to `KEEL.md` (see *Authority and file handling*). An older `KEEL.md` in the project has the older templates: use it to tell template text from project text, before you replace it. Then apply the changes, check `.gitignore` (rule 7), and set the stamp to this document's version, in the form of the `AGENTS.md` template. Run the docs check last, after the stamp is set and the Waiting bullets of step 9 are written.
+9. **Report.** First, a KEEL skill does *The project copy* step (see *Authority and file handling*). Then run the Initialization checklist, and mark any item that does not pass. Then report what moved where, what was inferred, which Superseded content was not migrated and what replaced it, what was left unmapped, and any conflicts. Also list, with file names, each superseded approach that the code still appears to use (possible dead code or an unfinished change). After an upgrade-only path, report instead each file that changed with its changes, each project difference that you kept (step 8), the questions and the offers, and the result of the docs check. On every path, add each question that is still open to the handoff file as a dated Waiting bullet (rule 5), and do not change its Last updated line. Then continue with *After the path* (Initialization rules).
 
 ## Changelog
 
 Add a new entry at the top for each update, with its version and date, and update the version stamp in the `AGENTS.md` template to match. Keep an entry short: a summary of 2 to 4 sentences. From 2.2.0, the upgrade rule reads 2 more lines (step 8 of *Migrating or upgrading an existing project*), so add each one when it applies. The Templates changed line names each template file, with the heading or the lines that changed; it does not repeat the new text, because the template has it. The Docs check line names each changed check.
 
+- **2.3.1 (December 24, 2026):** `KEEL.md` stays in the project. Each of the 6 skills has a full copy of `KEEL.md` and keeps it in the root folder of the project, so a developer without the skill works with the same rules. `install.sh --project` adds it too. A skill never replaces an edited copy without a question. The path that replaced the file with the skill ("Switch to the skill") is removed. No template changed: an upgrade from 2.3.0 changes only `KEEL.md`, the stamp, and the docs check script.
+  - **Docs check:** no check changed. Copy the reference script of this version, so that its version agrees with the stamp.
 - **2.3.0 (December 8, 2026):** Trust the checks, and keep the record. The docs check is now 2 reference scripts, in Python and in Node.js, and fixtures define each check. KEEL requires no runtime: a project copies a script when Python or Node.js is installed, and if neither is installed, the AI ports a script to an installed language. It has 3 new checks (10 to 12), and each run writes a status report, `test-results/status.md`. The record is stronger: a decision note says what reverses it, retired names and open questions have IDs and lists, approved ready cards are saved, and `PLAN.md` has a rollover rule. The fresh-context review has a checklist, and the ready card and the task summary have a Least sure line.
   - **Templates changed:** `AGENTS.md` (Conventions: the comment rule; Decisions: the format of a new note; Session handoff: the start routine line). `SPEC.md` (a new heading, Retired names and IDs, below Glossary; the guidance lines of Acceptance criteria and of Open questions). `ARCHITECTURE.md` (the Known traps guidance; Testing: a new Checked, not secrets line; Area map: the guidance, and a new Verified column, with empty cells for the rows of the project). `PLAN.md` (Definition of ready: the Files line, new Open questions and Least sure lines, and the line below the card; Definition of done: the Shared change line, the Tested and Reviewed lines, new Least sure and Milestone closed lines; a new Review checklist section; the guidance of Milestones and of the Work board). The handoff file (the line that starts with "Session handoff only", below the Last updated line). `docs/plans/M<n>.md` (a new Approved ready cards section). The decision note (new lines Affects, Source, and Reverses if; for new notes only). `RESEARCH.md` (a Reverses if line in the entry). Every change adds to a project, and no project doc must be written again: a milestone that closed before this version needs no file in `docs/plans/`, and a Known trap in the old form can stay.
   - **Docs check:** copy the reference script of this version in place of the script of the project (step 8 of *Migrating or upgrading an existing project*). New: checks 10, 11, and 12, and the status report. Changed: check 2 (the last 30 commits; the snapshot when the last commit does not have the file), check 3 (IDs that are references), check 4 (links in code, footnotes, angle brackets, and `%20`; comment lines, continued lines, shell commands, and `NAME=value` settings), check 5 (dot files), check 6 (the presentation README), check 8 (a date that does not exist), and check 9 (placeholders, and the Checked, not secrets line). The results file has a fixed form (see Result in the Docs check section). After an upgrade, check 12 warns for each open question with no ID: propose each ID as a PROPOSED block below its question. The warning stops when the developer accepts the block.

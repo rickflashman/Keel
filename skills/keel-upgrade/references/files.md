@@ -1,4 +1,4 @@
-# KEEL 2.3.0: files
+# KEEL 2.3.1: files
 
 Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
@@ -6,7 +6,7 @@ Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github
 
 ```
 project/
-├── KEEL.md                 (the standard as a file, or this skill in its place; retained at the developer's discretion)
+├── KEEL.md                 (the standard; it stays here, also when this skill is installed)
 ├── README.md
 ├── AGENTS.md
 ├── CLAUDE.md
@@ -71,7 +71,7 @@ The docs check script (see *Docs check and drift report*) lives where the projec
 
 **Sections that do not apply:** Create every required file and keep all its headings. If a section does not apply, say why in the file. Example: the `ARCHITECTURE.md` Auth & security section says the project has no authentication.
 
-**Files a developer removes:** A developer may decide not to use a file from this standard, even a required one. That decision overrides this standard. List each such file on the "Not used" line of the `AGENTS.md` Docs list. Never recreate a file on that line, and never report it as missing. If a file from this standard is missing and is not on that line, ask the developer once whether to recreate it, and record the answer there.
+**Files a developer removes:** A developer may decide not to use a file from this standard, even a required one. That decision overrides this standard. List each such file on the "Not used" line of the `AGENTS.md` Docs list. Never recreate a file on that line, and never report it as missing. If a file from this standard is missing and is not on that line, ask the developer once whether to recreate it, and record the answer there. `KEEL.md` is the exception: a KEEL skill adds it without a question (see *Authority and file handling*).
 
 **Doc files outside the standard:** A migration brings existing docs into the standard at setup. After setup, new doc files can still appear: a notes file, a Word or PDF file, a wiki export, or a second README. When the AI finds such a file, inside or outside `docs/`, it offers to absorb it. Do not link to the file as a source instead. To absorb a file, follow migration steps 3 to 7 for that file only (see *Migrating or upgrading an existing project*): resolve currency, map the current content to its target docs, get approval, move the content, and archive the original in `docs/archive/` with a row in `INDEX.md`. Then update every link to the file. If the developer declines, list the file on the "Kept as is" line of the `AGENTS.md` Docs list, and do not offer again. The docs check flags these files (check 5).
 

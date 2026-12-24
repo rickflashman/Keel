@@ -1,5 +1,5 @@
-Docs check for KEEL 2.3.0
-Date: 2026-12-08
+Docs check for KEEL 2.3.1
+Date: 2026-12-24
 Result: PASS
 Checks: 12 run, 12 passed, 0 failed; 2 warnings, 0 failures
 
@@ -16,5 +16,5 @@ Checks: 12 run, 12 passed, 0 failed; 2 warnings, 0 failures
 - Check 11 (Freshness): pass with warnings
 - Check 12 (Retired names, the PLAN.md cap, and question IDs): pass
 
-- warning (check 8): docs/SPEC.md:44: PROPOSED block is 33 days old
-- warning (check 11): docs/HANDOFF.md:4: the handoff file is 33 days old; close the session or delete the file
+- warning (check 8): docs/SPEC.md:44: PROPOSED block is 49 days old
+- warning (check 11): docs/HANDOFF.md:4: the handoff file is 49 days old; close the session or delete the file

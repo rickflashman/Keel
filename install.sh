@@ -8,10 +8,11 @@
 # Usage:
 #   sh install.sh                     user level, every tool whose config folder exists
 #   sh install.sh --agents codex,cursor,copilot,claude
-#   sh install.sh --project           into the current project: .agents/skills and .claude/skills
+#   sh install.sh --project           into the current project: .agents/skills and .claude/skills,
+#                                     and KEEL.md in the root folder (a different KEEL.md is never replaced)
 #   sh install.sh --remove            remove the KEEL skills from the chosen folders
 #   sh install.sh --source /path      use a local checkout instead of the cache (for development)
-#   sh install.sh --ref v2.3.0        install a tag or branch instead of main
+#   sh install.sh --ref v2.3.1        install a tag or branch instead of main
 #
 # From a clone, run: sh install.sh --source .
 # Without a clone, run:
@@ -40,7 +41,7 @@ while [ $# -gt 0 ]; do
     --remove) ACTION="remove" ;;
     --source) SOURCE="$2"; shift ;;
     --ref) REF="$2"; shift ;;
-    -h|--help) sed -n '2,24p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     *) echo "install.sh: unknown option $1" >&2; exit 2 ;;
   esac
   shift
@@ -109,3 +110,28 @@ for dir in $targets; do
     echo "KEEL skills removed from $dir"
   fi
 done
+
+# 4. Keep KEEL.md in the root folder of the project, so a developer without the skills has the rules.
+# A KEEL.md that is already there can have edits, so the script never replaces it: keel-upgrade does that.
+# Return 0 when KEEL.md is an item on the AGENTS.md line that starts with the text of $1.
+# The items come after the colon, with commas between them. A note in parentheses is not an item.
+is_listed() {
+  [ -f AGENTS.md ] || return 1
+  sed 's/([^)]*)//g' AGENTS.md | sed -n "s/^[-*] $1[^:]*://p" | tr -d '` \r' | tr ',' '\n' | grep -qx 'KEEL\.md'
+}
+if [ "$SCOPE" = "project" ] && [ "$ACTION" = "install" ]; then
+  if is_listed "Not used"; then
+    echo "KEEL.md not added: AGENTS.md has it on the Not used line"
+  elif is_listed "Kept as is"; then
+    echo "KEEL.md not changed: AGENTS.md has it on the Kept as is line"
+  elif [ ! -e KEEL.md ]; then
+    cp "$SOURCE/KEEL.md" KEEL.md
+    echo "KEEL.md added to the root folder of the project"
+  # Line endings do not count: version control on Windows can change them.
+  elif [ "$(tr -d '\r' < "$SOURCE/KEEL.md" | cksum)" != "$(tr -d '\r' < KEEL.md | cksum)" ]; then
+    old=$(sed -n 's/^Version \([0-9.]*\).*/\1/p' KEEL.md | head -n 1)
+    new=$(sed -n 's/^Version \([0-9.]*\).*/\1/p' "$SOURCE/KEEL.md" | head -n 1)
+    echo "KEEL.md not changed: the project has a different file (version ${old:-?}; the skills have ${new:-?})."
+    echo "Run the keel-upgrade skill: it compares the 2 files and tells you what to do."
+  fi
+fi

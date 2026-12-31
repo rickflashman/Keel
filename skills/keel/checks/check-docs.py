@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Docs check for KEEL 2.3.1
+r"""Docs check for KEEL 3.0.0
 
 The reference docs check in Python. It reads the docs of a project and reports
 form problems. It changes no doc. It needs only Python 3.8 or newer, with no
@@ -33,6 +33,15 @@ The rules for every check:
   of a name, and "(none)" means no items.
 - A PROPOSED block is a group of lines that start with ">", in SPEC.md or
   DESIGN.md. Its first line starts with "> PROPOSED".
+- Version control is Git or SVN. The project has Git when its root folder has
+  .git and the git command answers. Else it has SVN when its root folder has
+  .svn and the svn command answers. A project with both uses Git. With SVN,
+  the script reads only the local copy and never contacts the server, so a
+  date or a revision is as of the last "svn update".
+- The results file has a Revision line below the date: the commit or the SVN
+  revision, and if files in the project have uncommitted changes (the
+  test-results folder does not count). Without version control, the line has
+  the time of the run.
 - A file that does not exist gives no finding, with 2 exceptions: without
   AGENTS.md check 1 fails, and without SPEC.md or RELEASE-CHECKLIST.md check 3
   fails.
@@ -51,11 +60,12 @@ The 12 checks:
    file. A bullet that was also in the previous version is a warning. A bullet
    that was also in the 2 previous versions is a failure. A Waiting bullet
    with the word PROPOSED is not counted. A change is a new version only when
-   the bullets differ. A change that only adds bullets and keeps the
-   Last updated line is not a new version. With version control (a .git
-   folder in the project root, the git command, and the file in the last
-   commit), the earlier versions come from the last 30 commits of the file.
-   Without it, the check keeps a snapshot: test-results/handoff-previous.md, or
+   the bullets differ. A change that keeps the Last updated line is
+   an edit in the same session, not a new version. In a file without that line,
+   only a change that only adds bullets is not a new version. With Git, and the file in the last
+   commit, the earlier versions come from the last 30 commits of the file.
+   Without it, also with SVN (its history needs the server), the check keeps a
+   snapshot: test-results/handoff-previous.md, or
    test-results/handoff-previous-<name>.md for docs/handoff/<name>.md.
 3. Every AC-n in docs/SPEC.md outside PROPOSED blocks has a row in the
    Requirement checks table of docs/RELEASE-CHECKLIST.md, and every row has
@@ -96,7 +106,14 @@ The 12 checks:
    plus a suffix: the name without its extension, then "-", "_", a space, or
    "(", then more text (SPEC-v2.md, PLAN_old.md).
 8. Each PROPOSED block older than 14 days is a warning. A PROPOSED block with
-   no date, or with a date that does not exist, is a warning.
+   no date, or with a date that does not exist, is a warning. Accepted text
+   that changed with no PROPOSED block before it is a warning: with version
+   control, the text of SPEC.md or DESIGN.md outside PROPOSED blocks differs
+   from the last commit, and each PROPOSED block of the last commit is still
+   in the file. The check gives 1 warning for the file, at the first changed
+   line. The Verified line, blank lines, and spaces at the ends of a line do
+   not count. A file that is not in the last commit gives no warning. Without
+   version control or without a commit, this part does not run.
 9. No assignment-shaped secret in the docs, in docs/archive/, or in AGENTS.md,
    CLAUDE.md, and .github/copilot-instructions.md: the word password, secret,
    api_key, or token (also as part of a longer name), then "=" or ":", then a
@@ -129,14 +146,15 @@ The 12 checks:
    folder, the check looks at the other folders inside it, to a depth of 3.
    Not code folders: docs, test-results, node_modules, vendor, dist, build,
    target, venv, __pycache__, a name that starts with a dot, and a folder
-   that .gitignore excludes: with git, each folder that git ignores; without
-   git, each folder that a line of .gitignore with no pattern character
-   names. The warning gives the line of the header row of the area map.
+   that version control excludes: each folder that Git or SVN ignores, and
+   each folder that a line of .gitignore with no pattern character names. The
+   warning gives the line of the header row of the area map.
 11. The docs are fresh (warnings). SPEC.md or ARCHITECTURE.md has no line
    "Verified: YYYY-MM-DD". With version control, the last commit that changed
    a path in the Code column of an area map row is after the Verified date of
    that area; without version control history, or in a shallow clone, this
-   part does not run. The Verified date of an area is the date in the
+   part does not run. With SVN, the last change is the newest date of the
+   files and folders in the path, in the time zone of the machine. The Verified date of an area is the date in the
    Verified column of its row, or the Verified date of ARCHITECTURE.md: the
    later of the 2 dates, or the 1 date that exists. The Last updated line of
    a handoff file has a date
@@ -180,6 +198,7 @@ from __future__ import annotations
 
 import datetime
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -216,7 +235,7 @@ TITLES = {
     5: "Files outside the standard",
     6: "Header lines",
     7: "Second versions of a doc",
-    8: "Old PROPOSED blocks",
+    8: "PROPOSED blocks and accepted text",
     9: "Secrets",
     10: "ACs and tests, and code outside the area map",
     11: "Freshness",
@@ -246,6 +265,8 @@ class Project:
         self.today = today
         self.findings: List[Finding] = []
         self.not_run: List[str] = []  # parts of a check that did not run, for the status report
+        # "git", "svn", or "" (none), and why a check that needs a history cannot run ("": it can run).
+        self.version_control, self.no_history = find_version_control(self)
 
     def add(self, check: int, level: str, file: str, line: int, text: str) -> None:
         """Record 1 finding. level is "warning" or "failure"."""
@@ -454,20 +475,143 @@ def program_exists(name: str) -> bool:
     return shutil.which(name) is not None
 
 
-def git_answers(project: Project) -> bool:
-    """Return True when the project root has a .git folder and the git command runs."""
-    return (project.root / ".git").exists() and program_exists("git")
+# --------------------------------------------------------------------------
+# Version control
+# --------------------------------------------------------------------------
 
+def run_program(project: Project, command: List[str], environment: Optional[Dict[str, str]] = None) -> Optional[str]:
+    """Run a program in the project root. Returns its output, or None when it fails.
 
-def run_git(project: Project, arguments: List[str]) -> Optional[str]:
-    """Run git in the project root. Returns its output, or None when it fails."""
+    environment has the environment variables of the program. None means the variables of this script.
+    """
     try:
-        done = subprocess.run(["git"] + arguments, cwd=str(project.root), capture_output=True)
+        done = subprocess.run(command, cwd=str(project.root), env=environment, stdin=subprocess.DEVNULL, capture_output=True)
     except OSError:
         return None
     if done.returncode != 0:
         return None
     return done.stdout.decode("utf-8", errors="replace")
+
+
+def run_git(project: Project, arguments: List[str]) -> Optional[str]:
+    """Run git in the project root. Returns its output, or None when it fails."""
+    return run_program(project, ["git"] + arguments)
+
+
+def run_svn(project: Project, arguments: List[str]) -> Optional[str]:
+    """Run svn in the project root. Returns its output, or None when it fails.
+
+    Use only commands that read the local copy: a server can ask for a password, or not answer.
+    """
+    environment = dict(os.environ)
+    if (environment.get("LC_ALL") or environment.get("LC_CTYPE") or environment.get("LANG") or "C") in ("C", "POSIX"):
+        # With no language setting, as on many build servers, svn fails on a file name such as "résumé.md".
+        environment["LC_ALL"] = "C.UTF-8"
+    return run_program(project, ["svn", "--non-interactive"] + arguments, environment)
+
+
+def svn_path(name: str) -> str:
+    """Return a path for the svn command. The "@" at the end lets a file name have an "@"."""
+    return name + "@"
+
+
+def svn_revisions(project: Project) -> List[int]:
+    """Return the revision of each file and folder of the SVN working copy, or an empty list."""
+    xml = run_svn(project, ["info", "--xml", "--recursive", "."]) or ""
+    return [int(number) for number in re.findall(r'<entry\b[^>]*\brevision="([0-9]+)"', xml)]
+
+
+def find_version_control(project: Project) -> Tuple[str, str]:
+    """Return (the version control of the project, why there is no history).
+
+    The first value is "git", "svn", or "" for none. The second value is empty
+    when the project has a commit.
+    """
+    reason = "no version control"
+    if (project.root / ".git").exists():
+        if run_git(project, ["rev-parse", "--git-dir"]) is not None:
+            has_commit = run_git(project, ["rev-parse", "--verify", "--quiet", "HEAD"]) is not None
+            return "git", "" if has_commit else "no version control history"
+        reason = "the git command does not answer"
+    if (project.root / ".svn").exists():
+        revisions = svn_revisions(project)
+        if revisions:
+            # Revision 0 is an SVN repository with no commit.
+            return "svn", "" if max(revisions) > 0 else "no version control history"
+        reason = "the svn command does not answer"
+    return "", reason
+
+
+def committed_text(project: Project, name: str) -> Optional[str]:
+    """Return the text of a file in the last commit, or None when the last commit does not have it."""
+    if project.version_control == "git":
+        return run_git(project, ["show", f"HEAD:{name}"])
+    # A new file ("A" in column 1), or a file that moved, also with its folder ("+" in column 4), is
+    # not in the last commit. For a moved file, BASE is the text of the file with the old name.
+    # A changelist puts other lines before the line of the file, so look at the start of each line.
+    if re.search(r"^(A|...\+)", run_svn(project, ["status", "--depth", "empty", svn_path(name)]) or "", re.M):
+        return None
+    # BASE is the text that SVN keeps in the local copy.
+    return run_svn(project, ["cat", "--revision", "BASE", svn_path(name)])
+
+
+def last_change(project: Project, paths: List[str]) -> str:
+    """Return the date (YYYY-MM-DD) of the last commit that changed a path, or an empty text."""
+    if project.version_control == "git":
+        return trim((run_git(project, ["log", "-1", "--date=short", "--format=%cd", "--"] + paths) or "").replace("\n", ""))
+    dates: List[str] = []
+    for name in paths:
+        # Read each file: after a commit of 1 file, SVN keeps the old date of its folder until "svn update".
+        xml = run_svn(project, ["info", "--xml", "--recursive", svn_path(name)]) or ""
+        for text in re.findall(r"<date>([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})", xml):
+            # SVN gives UTC. The Verified date is a date in the time zone of the developer.
+            utc = datetime.datetime.strptime(text, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+            dates.append(utc.astimezone().date().isoformat())
+    return max(dates, default="")
+
+
+def is_ignored(project: Project, name: str) -> bool:
+    """Return True when version control ignores a folder."""
+    if project.version_control == "git":
+        return run_git(project, ["check-ignore", "--quiet", name + "/"]) is not None
+    if project.version_control == "svn":
+        status = run_svn(project, ["status", "--no-ignore", "--depth", "empty", svn_path(name)])
+        return status is not None and status.startswith("I")
+    return False
+
+
+def has_changes(project: Project) -> Optional[bool]:
+    """Return True when a file has uncommitted changes, or is new. The test-results folder does not count.
+
+    None means that the command failed, for example because of a file name that it cannot read.
+    """
+    if project.version_control == "git":
+        # Without optional locks, git does not disturb another git command that runs now.
+        status = run_git(project, ["--no-optional-locks", "status", "--porcelain"])
+        names = [line[3:] for line in split_lines(status or "")]
+    else:
+        status = run_svn(project, ["status", "--ignore-externals"])
+        # Columns 1 and 2 are the change of the content and of the properties. "X" is an external
+        # folder, and "--" starts the name of a changelist.
+        names = [line[8:] for line in split_lines(status or "") if line[:2].strip() and line[0] != "X" and line[:2] != "--"]
+    if status is None:
+        return None
+    return any(re.match(r"^test-results([/\\]|$)", name) is None for name in names)
+
+
+def revision_line(project: Project) -> str:
+    """Return the Revision line of the results file."""
+    if project.no_history:
+        return f"Revision: none ({project.no_history}); time of the run: {datetime.datetime.now().strftime('%H:%M')}"
+    if project.version_control == "git":
+        revision = trim((run_git(project, ["rev-parse", "--short", "HEAD"]) or "").replace("\n", "")) + " (Git)"
+    else:
+        # A commit changes only the revision of its own files, so 1 local copy can have several revisions.
+        numbers = svn_revisions(project)
+        first, last = min(numbers), max(numbers)
+        revision = f"r{last} (SVN)" if first == last else f"r{first} to r{last} (SVN)"
+    changes = {True: "with uncommitted changes", False: "no uncommitted changes", None: "uncommitted changes: unknown"}
+    return f"Revision: {revision}, {changes[has_changes(project)]}"
 
 
 # --------------------------------------------------------------------------
@@ -544,11 +688,12 @@ def next_state(previous: Optional[dict], lines: List[str]) -> dict:
         return {"updated": updated, "bullets": {text: 0 for text in texts}}
     old = previous["bullets"]
     if set(texts) == set(old):
-        # Only other lines changed, or this is a second run: not a new version.
-        return {"updated": updated, "bullets": {text: old[text] for text in texts}}
+        # Only other lines changed, or this is a second run: not a new version. Keep the old Last updated
+        # line, so that a new line with the old bullets does not hide the carry when a bullet changes next.
+        return {"updated": previous["updated"], "bullets": {text: old[text] for text in texts}}
     only_adds = all(text in texts for text in old)
-    if only_adds and updated == previous["updated"]:
-        # The new bullets belong to the version that is there (an upgrade adds Waiting bullets in this way).
+    if updated == previous["updated"] and (updated or only_adds):
+        # An edit in the same session (or an upgrade that adds Waiting bullets) belongs to the version that is there.
         return {"updated": updated, "bullets": {text: old.get(text, 0) for text in texts}}
     return {"updated": updated, "bullets": {text: (old[text] + 1 if text in old else 0) for text in texts}}
 
@@ -587,8 +732,11 @@ def write_snapshot(project: Project, path: Path, handoff: Path, state: dict) -> 
 
 
 def history_state(project: Project, handoff: Path) -> Optional[dict]:
-    """Return the state of a handoff file from its git history, or None when it has no history."""
-    if not git_answers(project):
+    """Return the state of a handoff file from its git history, or None when it has no history.
+
+    SVN gives None: its history is on the server.
+    """
+    if project.version_control != "git":
         return None
     name = project.rel(handoff)
     # A file that version control excludes now can have old commits. Then the snapshot is the record.
@@ -861,8 +1009,54 @@ def check_7(project: Project) -> None:
                 break
 
 
+def accepted_lines(lines: List[str]) -> List[Tuple[int, str]]:
+    """Return (line number, text) for each line of accepted text: not in a PROPOSED block, not blank, not the Verified line."""
+    proposed = proposed_block_lines(lines)
+    return [(i + 1, trim(line)) for i, line in enumerate(lines)
+            if i not in proposed and trim(line) and not line.startswith("Verified:")]
+
+
+def proposed_blocks(lines: List[str]) -> List[str]:
+    """Return the text of each PROPOSED block."""
+    blocks: List[str] = []
+    inside = proposed_block_lines(lines)
+    for i, line in enumerate(lines):
+        if line.startswith("> PROPOSED"):
+            blocks.append(trim(line))
+        elif i in inside:
+            blocks[-1] += "\n" + trim(line)
+    return blocks
+
+
+def changed_line(before: List[str], now: List[str]) -> Optional[int]:
+    """Return the first line where accepted text changed with no PROPOSED block before it, or None.
+
+    Inputs: the lines of the file in the last commit, and its lines now.
+    """
+    old, new = accepted_lines(before), accepted_lines(now)
+    if [text for _, text in old] == [text for _, text in new]:
+        return None
+    blocks = proposed_blocks(now)
+    if any(block not in blocks for block in proposed_blocks(before)):
+        return None  # the developer accepted or rejected a block, so the change can come from it
+    for index, (number, text) in enumerate(new):
+        if index >= len(old) or old[index][1] != text:
+            return number
+    return max(len(now), 1)  # lines at the end of the file were removed
+
+
 def check_8(project: Project) -> None:
-    """PROPOSED blocks older than 14 days, or with no date, are warnings."""
+    """PROPOSED blocks that are old or have no date, and accepted text that changed with no block, are warnings."""
+    names = [name for name in ("SPEC.md", "DESIGN.md") if (project.docs / name).is_file()]
+    if names and project.no_history:
+        project.not_run.append(f"Not run: accepted text that changed with no PROPOSED block ({project.no_history})")
+    else:
+        for name in names:
+            before = committed_text(project, "docs/" + name)
+            number = changed_line(split_lines(before), read(project.docs / name)) if before is not None else None
+            if number is not None:
+                project.add(8, "warning", "docs/" + name, number,
+                            "accepted text changed since the last commit, with no PROPOSED block before it")
     for name in ("SPEC.md", "DESIGN.md"):
         for i, line in enumerate(read(project.docs / name)):
             if not line.startswith("> PROPOSED"):
@@ -1075,17 +1269,17 @@ def ignored_folders(project: Project) -> List[str]:
     return names
 
 
-def is_code_folder(project: Project, name: str, ignored: List[str], use_git: bool) -> bool:
+def is_code_folder(project: Project, name: str, ignored: List[str]) -> bool:
     """Return True when a folder, as a path from the project root, can hold code of the project.
 
-    With git, the question "does .gitignore exclude it" goes to git, which knows the patterns.
+    With version control, its command also answers, because it knows the patterns.
     """
     last = name.split("/")[-1]
     if last.startswith(".") or last in NOT_CODE_FOLDERS:
         return False
     if name in ignored or last in ignored:
         return False
-    return not (use_git and run_git(project, ["check-ignore", "--quiet", name + "/"]) is not None)
+    return not is_ignored(project, name)
 
 
 def named_acs(text: str) -> List[str]:
@@ -1160,7 +1354,6 @@ def check_10(project: Project) -> None:
     if not named:
         return
     ignored = ignored_folders(project)
-    use_git = git_answers(project)
 
     def visit(folder: Path, depth: int) -> None:
         """Warn for each folder below this one that the area map does not name. Stops below 3 levels."""
@@ -1170,7 +1363,7 @@ def check_10(project: Project) -> None:
             return  # a folder that the script cannot read
         for path in folders:
             name = project.rel(path)
-            if not is_code_folder(project, name, ignored, use_git):
+            if not is_code_folder(project, name, ignored):
                 continue
             if any(name == n or name.startswith(n + "/") for n in named):
                 continue  # a row names this folder, or a folder above it
@@ -1237,9 +1430,9 @@ def check_11(project: Project) -> None:
     rows = area_map_rows(read(arch))
     has_row_date = any(row_verified(header, cells) is not None for _, header, cells in rows)
     if (date is not None or has_row_date) and rows:
-        if not git_answers(project) or run_git(project, ["rev-parse", "--verify", "--quiet", "HEAD"]) is None:
-            project.not_run.append("Not run: areas that changed after the Verified date (no version control history)")
-        elif trim((run_git(project, ["rev-parse", "--is-shallow-repository"]) or "").replace("\n", "")) == "true":
+        if project.no_history:
+            project.not_run.append(f"Not run: areas that changed after the Verified date ({project.no_history})")
+        elif project.version_control == "git" and trim((run_git(project, ["rev-parse", "--is-shallow-repository"]) or "").replace("\n", "")) == "true":
             # A shallow clone has only the last commits, so each path looks changed in the last commit.
             project.not_run.append("Not run: areas that changed after the Verified date (the clone is shallow)")
         else:
@@ -1252,7 +1445,7 @@ def check_11(project: Project) -> None:
                 if not dates:
                     continue
                 area_date = max(dates)
-                changed = trim((run_git(project, ["log", "-1", "--date=short", "--format=%cd", "--"] + paths) or "").replace("\n", ""))
+                changed = last_change(project, paths)
                 if day_number(changed) is not None and changed > area_date:
                     area = cell_of(header, cells, "Area") or cells[0]
                     project.add(11, "warning", "docs/ARCHITECTURE.md", number,
@@ -1460,6 +1653,7 @@ def write_results(project: Project, only_check_1: bool) -> int:
     out = [
         HEADER_LINE,
         f"Date: {project.today.isoformat()}",
+        revision_line(project),
         f"Result: {'FAIL' if failed else 'PASS'}",
         f"Checks: {len(checks)} run, {len(checks) - len(failed)} passed, {len(failed)} failed; {warnings} warnings, {failures} failures",
         "",

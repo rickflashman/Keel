@@ -12,7 +12,7 @@
 #                                     and KEEL.md in the root folder (a different KEEL.md is never replaced)
 #   sh install.sh --remove            remove the KEEL skills from the chosen folders
 #   sh install.sh --source /path      use a local checkout instead of the cache (for development)
-#   sh install.sh --ref v2.3.1        install a tag or branch instead of main
+#   sh install.sh --ref v3.0.0        install a tag or branch instead of main
 #
 # From a clone, run: sh install.sh --source .
 # Without a clone, run:

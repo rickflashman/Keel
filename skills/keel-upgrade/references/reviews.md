@@ -1,4 +1,4 @@
-# KEEL 2.3.1: reviews
+# KEEL 3.0.0: reviews
 
 Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
@@ -30,6 +30,7 @@ These 2 reviews read every doc, and the cross-compare review also reads the code
 - Remove links that are not needed, and repeated content outside its home doc (the routing table names the home).
 - Remove commentary that does not help a reader do a task or make a decision.
 - Report each decision note and each Known trap whose Reverses if condition is now true. The developer decides what changes: a new decision note (rule 3), or the removal of the trap.
+- Show the project rules in the Conventions of `AGENTS.md` in 1 list, and ask the developer: did the mistake behind each rule occur again? Name each rule that a saved check now catches. Offer the removal; the developer decides.
 - Delete Known traps that are no longer true. In `RESEARCH.md`, mark such entries "Outdated (date)", as its template says.
 - Limits: write PROPOSED blocks for accepted SPEC and DESIGN text. Never delete `RESEARCH.md` entries. Never edit decision notes, old `CHANGELOG.md` entries, `docs/archive/` (except to remove a secret, rule 7), or `KEEL.md`.
 - Run the docs check, and end with the task summary. List each removal under Docs updated.

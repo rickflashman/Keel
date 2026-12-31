@@ -46,8 +46,10 @@ Logs go to standard output, and the platform collects them. A nightly job copies
 - Minimum bar: new code ships with tests; targeted tests and the docs check pass for each change; a full regression passes before each release.
 - Docs check: `node scripts/check-docs.mjs`. The list of checks is in the script's header comment. Runs with every change; writes `test-results/docs.md`.
 - Checked, not secrets (developer decision; docs check 9 skips these lines): (none)
+- Optional hooks: (none)
 - Full regression command: `npm test && node scripts/check-docs.mjs`
 - Stronger checks: not used (decided by Dana, 2026-10-30).
+- Running tests: each test command writes `test-results/latest.md`, with the revision or the time; check the exit code and the counts. Test interactively only to debug, to explore a new check, or for visual checks.
 ### Area map
 (One row per area. Use the feature groups from SPEC.md as the areas. Read this map before you search the code. Reading the files near your change is normal; use the map to find what is not near, such as the areas that use your code. In Depends on, name the shared libraries and other areas this area uses, most of all the ones that are not obvious from its folder. Update the map when code, tests, or areas change. Confidence: High = the developer reviewed the row; Inferred = from code, not yet reviewed; Low = incomplete read, and the row says where reading stopped. Verified: the date the developer last reviewed the row against the code; only that review sets it. Docs check 11 warns when the code of the area changed after it.)
 | Area | Code (folders or files) | Entry points | Tests | Command (this area only) | ACs | Depends on | Confidence | Verified |

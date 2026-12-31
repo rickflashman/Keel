@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-Docs check for KEEL 2.3.1
+Docs check for KEEL 3.0.0
 
 The reference docs check in JavaScript. It reads the docs of a project and
 reports form problems. It changes no doc. It needs only Node.js 18 or newer,
@@ -35,6 +35,15 @@ The rules for every check:
   of a name, and "(none)" means no items.
 - A PROPOSED block is a group of lines that start with ">", in SPEC.md or
   DESIGN.md. Its first line starts with "> PROPOSED".
+- Version control is Git or SVN. The project has Git when its root folder has
+  .git and the git command answers. Else it has SVN when its root folder has
+  .svn and the svn command answers. A project with both uses Git. With SVN,
+  the script reads only the local copy and never contacts the server, so a
+  date or a revision is as of the last "svn update".
+- The results file has a Revision line below the date: the commit or the SVN
+  revision, and if files in the project have uncommitted changes (the
+  test-results folder does not count). Without version control, the line has
+  the time of the run.
 - A file that does not exist gives no finding, with 2 exceptions: without
   AGENTS.md check 1 fails, and without SPEC.md or RELEASE-CHECKLIST.md check 3
   fails.
@@ -53,11 +62,12 @@ The 12 checks:
    file. A bullet that was also in the previous version is a warning. A bullet
    that was also in the 2 previous versions is a failure. A Waiting bullet
    with the word PROPOSED is not counted. A change is a new version only when
-   the bullets differ. A change that only adds bullets and keeps the
-   Last updated line is not a new version. With version control (a .git
-   folder in the project root, the git command, and the file in the last
-   commit), the earlier versions come from the last 30 commits of the file.
-   Without it, the check keeps a snapshot: test-results/handoff-previous.md, or
+   the bullets differ. A change that keeps the Last updated line is
+   an edit in the same session, not a new version. In a file without that line,
+   only a change that only adds bullets is not a new version. With Git, and the file in the last
+   commit, the earlier versions come from the last 30 commits of the file.
+   Without it, also with SVN (its history needs the server), the check keeps a
+   snapshot: test-results/handoff-previous.md, or
    test-results/handoff-previous-<name>.md for docs/handoff/<name>.md.
 3. Every AC-n in docs/SPEC.md outside PROPOSED blocks has a row in the
    Requirement checks table of docs/RELEASE-CHECKLIST.md, and every row has
@@ -98,7 +108,14 @@ The 12 checks:
    plus a suffix: the name without its extension, then "-", "_", a space, or
    "(", then more text (SPEC-v2.md, PLAN_old.md).
 8. Each PROPOSED block older than 14 days is a warning. A PROPOSED block with
-   no date, or with a date that does not exist, is a warning.
+   no date, or with a date that does not exist, is a warning. Accepted text
+   that changed with no PROPOSED block before it is a warning: with version
+   control, the text of SPEC.md or DESIGN.md outside PROPOSED blocks differs
+   from the last commit, and each PROPOSED block of the last commit is still
+   in the file. The check gives 1 warning for the file, at the first changed
+   line. The Verified line, blank lines, and spaces at the ends of a line do
+   not count. A file that is not in the last commit gives no warning. Without
+   version control or without a commit, this part does not run.
 9. No assignment-shaped secret in the docs, in docs/archive/, or in AGENTS.md,
    CLAUDE.md, and .github/copilot-instructions.md: the word password, secret,
    api_key, or token (also as part of a longer name), then "=" or ":", then a
@@ -131,14 +148,15 @@ The 12 checks:
    folder, the check looks at the other folders inside it, to a depth of 3.
    Not code folders: docs, test-results, node_modules, vendor, dist, build,
    target, venv, __pycache__, a name that starts with a dot, and a folder
-   that .gitignore excludes: with git, each folder that git ignores; without
-   git, each folder that a line of .gitignore with no pattern character
-   names. The warning gives the line of the header row of the area map.
+   that version control excludes: each folder that Git or SVN ignores, and
+   each folder that a line of .gitignore with no pattern character names. The
+   warning gives the line of the header row of the area map.
 11. The docs are fresh (warnings). SPEC.md or ARCHITECTURE.md has no line
    "Verified: YYYY-MM-DD". With version control, the last commit that changed
    a path in the Code column of an area map row is after the Verified date of
    that area; without version control history, or in a shallow clone, this
-   part does not run. The Verified date of an area is the date in the
+   part does not run. With SVN, the last change is the newest date of the
+   files and folders in the path, in the time zone of the machine. The Verified date of an area is the date in the
    Verified column of its row, or the Verified date of ARCHITECTURE.md: the
    later of the 2 dates, or the 1 date that exists. The Last updated line of
    a handoff file has a date
@@ -184,7 +202,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const HEADER_LINE = "Docs check for KEEL 2.3.1"; // the first line of the comment above
+const HEADER_LINE = "Docs check for KEEL 3.0.0"; // the first line of the comment above
 
 // The file names of the standard (KEEL.md, The documentation files).
 const STANDARD_DOCS = [
@@ -213,7 +231,7 @@ const TITLES = {
   5: "Files outside the standard",
   6: "Header lines",
   7: "Second versions of a doc",
-  8: "Old PROPOSED blocks",
+  8: "PROPOSED blocks and accepted text",
   9: "Secrets",
   10: "ACs and tests, and code outside the area map",
   11: "Freshness",
@@ -239,6 +257,8 @@ class Project {
     this.today = today;
     this.findings = []; // each one is {check, level, file, line, text}
     this.notRun = []; // parts of a check that did not run, for the status report
+    // "git", "svn", or "" (none), and why a check that needs a history cannot run ("": it can run).
+    [this.versionControl, this.noHistory] = findVersionControl(this);
   }
 
   /** Record 1 finding. level is "warning" or "failure". */
@@ -518,16 +538,165 @@ function programExists(name) {
   return false;
 }
 
-/** Return True when the project root has a .git folder and the git command runs. */
-function gitAnswers(project) {
-  return fs.existsSync(path.join(project.root, ".git")) && programExists("git");
+// --------------------------------------------------------------------------
+// Version control
+// --------------------------------------------------------------------------
+
+/**
+ * Run a program in the project root. Returns its output, or null when it fails.
+ * environment has the environment variables of the program. Default: the variables of this script.
+ */
+function runProgram(project, program, argumentList, environment = process.env) {
+  // The limit is high, because "svn info" of a large project gives a long text.
+  const options = { cwd: project.root, env: environment, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 500 * 1024 * 1024 };
+  const done = spawnSync(program, argumentList, options);
+  if (done.error || done.status !== 0) return null;
+  return done.stdout;
 }
 
 /** Run git in the project root. Returns its output, or null when it fails. */
 function runGit(project, argumentList) {
-  const done = spawnSync("git", argumentList, { cwd: project.root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
-  if (done.error || done.status !== 0) return null;
-  return done.stdout;
+  return runProgram(project, "git", argumentList);
+}
+
+/**
+ * Run svn in the project root. Returns its output, or null when it fails.
+ * Use only commands that read the local copy: a server can ask for a password, or not answer.
+ */
+function runSvn(project, argumentList) {
+  const environment = { ...process.env };
+  if (["C", "POSIX"].includes(environment.LC_ALL || environment.LC_CTYPE || environment.LANG || "C")) {
+    // With no language setting, as on many build servers, svn fails on a file name such as "résumé.md".
+    environment.LC_ALL = "C.UTF-8";
+  }
+  return runProgram(project, "svn", ["--non-interactive", ...argumentList], environment);
+}
+
+/** Return a path for the svn command. The "@" at the end lets a file name have an "@". */
+function svnPath(name) {
+  return name + "@";
+}
+
+/** Return the first and the last revision of the files and folders of the SVN working copy, or null. */
+function svnRevisions(project) {
+  const xml = runSvn(project, ["info", "--xml", "--recursive", "."]) || "";
+  let range = null;
+  for (const match of xml.matchAll(/<entry\b[^>]*\brevision="([0-9]+)"/g)) {
+    const number = Number(match[1]);
+    range = range === null ? { first: number, last: number } : { first: Math.min(range.first, number), last: Math.max(range.last, number) };
+  }
+  return range;
+}
+
+/**
+ * Return [the version control of the project, why there is no history].
+ * The first value is "git", "svn", or "" for none. The second value is empty
+ * when the project has a commit.
+ */
+function findVersionControl(project) {
+  let reason = "no version control";
+  if (fs.existsSync(path.join(project.root, ".git"))) {
+    if (runGit(project, ["rev-parse", "--git-dir"]) !== null) {
+      const hasCommit = runGit(project, ["rev-parse", "--verify", "--quiet", "HEAD"]) !== null;
+      return ["git", hasCommit ? "" : "no version control history"];
+    }
+    reason = "the git command does not answer";
+  }
+  if (fs.existsSync(path.join(project.root, ".svn"))) {
+    const range = svnRevisions(project);
+    // Revision 0 is an SVN repository with no commit.
+    if (range !== null) return ["svn", range.last > 0 ? "" : "no version control history"];
+    reason = "the svn command does not answer";
+  }
+  return ["", reason];
+}
+
+/** Return the text of a file in the last commit, or null when the last commit does not have it. */
+function committedText(project, name) {
+  if (project.versionControl === "git") return runGit(project, ["show", `HEAD:${name}`]);
+  // A new file ("A" in column 1), or a file that moved, also with its folder ("+" in column 4), is
+  // not in the last commit. For a moved file, BASE is the text of the file with the old name.
+  // A changelist puts other lines before the line of the file, so look at the start of each line.
+  if (/^(A|...\+)/m.test(runSvn(project, ["status", "--depth", "empty", svnPath(name)]) || "")) return null;
+  // BASE is the text that SVN keeps in the local copy.
+  return runSvn(project, ["cat", "--revision", "BASE", svnPath(name)]);
+}
+
+/** Return the date ("YYYY-MM-DD") of a moment, in the time zone of the machine. */
+function localDate(moment) {
+  const two = (number) => String(number).padStart(2, "0");
+  return `${moment.getFullYear()}-${two(moment.getMonth() + 1)}-${two(moment.getDate())}`;
+}
+
+/** Return the date (YYYY-MM-DD) of the last commit that changed a path, or an empty text. */
+function lastChange(project, paths) {
+  if (project.versionControl === "git") {
+    return trim((runGit(project, ["log", "-1", "--date=short", "--format=%cd", "--", ...paths]) || "").replace(/\n/g, ""));
+  }
+  let newest = "";
+  for (const name of paths) {
+    // Read each file: after a commit of 1 file, SVN keeps the old date of its folder until "svn update".
+    const xml = runSvn(project, ["info", "--xml", "--recursive", svnPath(name)]) || "";
+    for (const match of xml.matchAll(/<date>([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})/g)) {
+      // SVN gives UTC. The Verified date is a date in the time zone of the developer.
+      const date = localDate(new Date(match[1] + "Z"));
+      if (date > newest) newest = date;
+    }
+  }
+  return newest;
+}
+
+/** Return true when version control ignores a folder. */
+function isIgnored(project, name) {
+  if (project.versionControl === "git") return runGit(project, ["check-ignore", "--quiet", name + "/"]) !== null;
+  if (project.versionControl === "svn") {
+    const status = runSvn(project, ["status", "--no-ignore", "--depth", "empty", svnPath(name)]);
+    return status !== null && status.startsWith("I");
+  }
+  return false;
+}
+
+/**
+ * Return true when a file has uncommitted changes, or is new. The test-results folder does not count.
+ * null means that the command failed, for example because of a file name that it cannot read.
+ */
+function hasChanges(project) {
+  let names;
+  let status;
+  if (project.versionControl === "git") {
+    // Without optional locks, git does not disturb another git command that runs now.
+    status = runGit(project, ["--no-optional-locks", "status", "--porcelain"]);
+    names = splitLines(status || "").map((line) => line.slice(3));
+  } else {
+    status = runSvn(project, ["status", "--ignore-externals"]);
+    // Columns 1 and 2 are the change of the content and of the properties. "X" is an external
+    // folder, and "--" starts the name of a changelist.
+    names = splitLines(status || "")
+      .filter((line) => line.slice(0, 2).trim() && line[0] !== "X" && line.slice(0, 2) !== "--")
+      .map((line) => line.slice(8));
+  }
+  if (status === null) return null;
+  return names.some((name) => !/^test-results([/\\]|$)/.test(name));
+}
+
+/** Return the Revision line of the results file. */
+function revisionLine(project) {
+  if (project.noHistory) {
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    return `Revision: none (${project.noHistory}); time of the run: ${time}`;
+  }
+  let revision;
+  if (project.versionControl === "git") {
+    revision = trim((runGit(project, ["rev-parse", "--short", "HEAD"]) || "").replace(/\n/g, "")) + " (Git)";
+  } else {
+    // A commit changes only the revision of its own files, so 1 local copy can have several revisions.
+    const { first, last } = svnRevisions(project);
+    revision = first === last ? `r${last} (SVN)` : `r${first} to r${last} (SVN)`;
+  }
+  const changed = hasChanges(project);
+  if (changed === null) return `Revision: ${revision}, uncommitted changes: unknown`;
+  return `Revision: ${revision}, ${changed ? "with" : "no"} uncommitted changes`;
 }
 
 // --------------------------------------------------------------------------
@@ -612,10 +781,13 @@ function nextState(previous, lines) {
   const allOldAreThere = [...old.keys()].every((text) => texts.includes(text));
   const noNewBullet = texts.every((text) => old.has(text));
   if (allOldAreThere && noNewBullet) {
-    // Only other lines changed, or this is a second run: not a new version.
+    // Only other lines changed, or this is a second run: not a new version. Keep the old Last updated
+    // line, so that a new line with the old bullets does not hide the carry when a bullet changes next.
     for (const text of texts) bullets.set(text, old.get(text));
-  } else if (allOldAreThere && updated === previous.updated) {
-    // The new bullets belong to the version that is there (an upgrade adds Waiting bullets in this way).
+    return { updated: previous.updated, bullets };
+  }
+  if (updated === previous.updated && (updated || allOldAreThere)) {
+    // An edit in the same session (or an upgrade that adds Waiting bullets) belongs to the version that is there.
     for (const text of texts) bullets.set(text, old.has(text) ? old.get(text) : 0);
   } else {
     for (const text of texts) bullets.set(text, old.has(text) ? old.get(text) + 1 : 0);
@@ -664,9 +836,12 @@ function writeSnapshot(project, file, handoff, state) {
   write(file, out);
 }
 
-/** Return the state of a handoff file from its git history, or null when it has no history. */
+/**
+ * Return the state of a handoff file from its git history, or null when it has no history.
+ * SVN gives null: its history is on the server.
+ */
 function historyState(project, handoff) {
-  if (!gitAnswers(project)) return null;
+  if (project.versionControl !== "git") return null;
   const name = project.rel(handoff);
   // A file that version control excludes now can have old commits. Then the snapshot is the record.
   if (runGit(project, ["cat-file", "-e", `HEAD:${name}`]) === null) return null;
@@ -961,8 +1136,56 @@ function dayNumber(year, month, day) {
   return Math.round(time / 86400000);
 }
 
-/** PROPOSED blocks older than 14 days, or with no date, are warnings. */
+/** Return {number, text} for each line of accepted text: not in a PROPOSED block, not blank, not the Verified line. */
+function acceptedLines(lines) {
+  const proposed = proposedBlockLines(lines);
+  return lines
+    .map((line, i) => ({ number: i + 1, text: trim(line), inside: proposed.has(i), verified: line.startsWith("Verified:") }))
+    .filter((line) => !line.inside && line.text && !line.verified);
+}
+
+/** Return the text of each PROPOSED block. */
+function proposedBlocks(lines) {
+  const blocks = [];
+  const inside = proposedBlockLines(lines);
+  lines.forEach((line, i) => {
+    if (line.startsWith("> PROPOSED")) blocks.push(trim(line));
+    else if (inside.has(i)) blocks[blocks.length - 1] += "\n" + trim(line);
+  });
+  return blocks;
+}
+
+/**
+ * Return the first line where accepted text changed with no PROPOSED block before it, or null.
+ * Inputs: the lines of the file in the last commit, and its lines now.
+ */
+function changedLine(before, now) {
+  const old = acceptedLines(before);
+  const current = acceptedLines(now);
+  if (old.length === current.length && old.every((line, i) => line.text === current[i].text)) return null;
+  const blocks = proposedBlocks(now);
+  // The developer accepted or rejected a block, so the change can come from it.
+  if (proposedBlocks(before).some((block) => !blocks.includes(block))) return null;
+  for (let i = 0; i < current.length; i += 1) {
+    if (i >= old.length || old[i].text !== current[i].text) return current[i].number;
+  }
+  return Math.max(now.length, 1); // lines at the end of the file were removed
+}
+
+/** PROPOSED blocks that are old or have no date, and accepted text that changed with no block, are warnings. */
 function check8(project) {
+  const names = ["SPEC.md", "DESIGN.md"].filter((name) => isFile(path.join(project.docs, name)));
+  if (names.length > 0 && project.noHistory) {
+    project.notRun.push(`Not run: accepted text that changed with no PROPOSED block (${project.noHistory})`);
+  } else {
+    for (const name of names) {
+      const before = committedText(project, "docs/" + name);
+      const number = before !== null ? changedLine(splitLines(before), read(path.join(project.docs, name))) : null;
+      if (number !== null) {
+        project.add(8, "warning", "docs/" + name, number, "accepted text changed since the last commit, with no PROPOSED block before it");
+      }
+    }
+  }
   const [year, month, day] = project.today.split("-").map(Number);
   const todayNumber = dayNumber(year, month, day);
   for (const name of ["SPEC.md", "DESIGN.md"]) {
@@ -1168,13 +1391,13 @@ function ignoredFolders(project) {
 
 /**
  * Return True when a folder, as a path from the project root, can hold code of the project.
- * With git, the question "does .gitignore exclude it" goes to git, which knows the patterns.
+ * With version control, its command also answers, because it knows the patterns.
  */
-function isCodeFolder(project, name, ignored, useGit) {
+function isCodeFolder(project, name, ignored) {
   const last = name.split("/").pop();
   if (last.startsWith(".") || NOT_CODE_FOLDERS.includes(last)) return false;
   if (ignored.includes(name) || ignored.includes(last)) return false;
-  return !(useGit && runGit(project, ["check-ignore", "--quiet", name + "/"]) !== null);
+  return !isIgnored(project, name);
 }
 
 /**
@@ -1264,7 +1487,6 @@ function check10(project) {
   }
   if (named.length === 0) return;
   const ignored = ignoredFolders(project);
-  const useGit = gitAnswers(project);
   const mapLine = rows[0].number > 2 ? rows[0].number - 2 : 1;
 
   /** Warn for each folder below this one that the area map does not name. Stops below 3 levels. */
@@ -1277,7 +1499,7 @@ function check10(project) {
     }
     for (const full of sortedFiles(project, entries.map((entry) => path.join(folder, entry.name)))) {
       const name = project.rel(full);
-      if (!isCodeFolder(project, name, ignored, useGit)) continue;
+      if (!isCodeFolder(project, name, ignored)) continue;
       if (named.some((n) => name === n || name.startsWith(n + "/"))) continue; // a row names this folder, or a folder above it
       if (named.some((n) => n.startsWith(name + "/"))) {
         if (depth < 3) visit(full, depth + 1); // a row names a part of this folder: look at the other parts
@@ -1351,9 +1573,9 @@ function check11(project) {
   const rows = areaMapRows(read(path.join(project.docs, "ARCHITECTURE.md")));
   const hasRowDate = rows.some((row) => rowVerified(row.header, row.cells) !== null);
   if ((date !== null || hasRowDate) && rows.length > 0) {
-    if (!gitAnswers(project) || runGit(project, ["rev-parse", "--verify", "--quiet", "HEAD"]) === null) {
-      project.notRun.push("Not run: areas that changed after the Verified date (no version control history)");
-    } else if (trim((runGit(project, ["rev-parse", "--is-shallow-repository"]) || "").replace(/\n/g, "")) === "true") {
+    if (project.noHistory) {
+      project.notRun.push(`Not run: areas that changed after the Verified date (${project.noHistory})`);
+    } else if (project.versionControl === "git" && trim((runGit(project, ["rev-parse", "--is-shallow-repository"]) || "").replace(/\n/g, "")) === "true") {
       // A shallow clone has only the last commits, so each path looks changed in the last commit.
       project.notRun.push("Not run: areas that changed after the Verified date (the clone is shallow)");
     } else {
@@ -1364,7 +1586,7 @@ function check11(project) {
         const dates = [rowVerified(row.header, row.cells), date].filter((d) => d !== null).sort();
         if (dates.length === 0) continue;
         const areaDate = dates[dates.length - 1];
-        const changed = trim((runGit(project, ["log", "-1", "--date=short", "--format=%cd", "--", ...paths]) || "").replace(/\n/g, ""));
+        const changed = lastChange(project, paths);
         if (dayNumberOf(changed) !== null && changed > areaDate) {
           const area = cellOf(row.header, row.cells, "Area") || row.cells[0];
           project.add(11, "warning", "docs/ARCHITECTURE.md", row.number, `the area ${area} changed on ${changed}, after the Verified date ${areaDate}`);
@@ -1602,6 +1824,7 @@ function writeResults(project, onlyCheck1) {
   const out = [
     HEADER_LINE,
     `Date: ${project.today}`,
+    revisionLine(project),
     `Result: ${failed.length > 0 ? "FAIL" : "PASS"}`,
     `Checks: ${checks.length} run, ${checks.length - failed.length} passed, ${failed.length} failed; ${warnings} warnings, ${failures} failures`,
     "",
@@ -1637,17 +1860,10 @@ function findRoot() {
   }
 }
 
-/** Return the date of the machine as "YYYY-MM-DD". */
-function machineDate() {
-  const now = new Date();
-  const two = (number) => String(number).padStart(2, "0");
-  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
-
 /** Read the options, run the checks, and write the results. Returns the exit code. */
 function main(argumentList) {
   let root = null;
-  let today = machineDate();
+  let today = localDate(new Date());
   for (let i = 0; i < argumentList.length; i += 2) {
     if (argumentList[i] === "--root" && i + 1 < argumentList.length) {
       root = path.resolve(argumentList[i + 1]);

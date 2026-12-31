@@ -1,4 +1,4 @@
-# KEEL 2.3.1: checklist
+# KEEL 3.0.0: checklist
 
 Reference for the `keel-upgrade` skill, generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand.
 
@@ -17,7 +17,7 @@ After a new setup, a migration, or an upgrade, confirm each item and report any 
 - [ ] Every required section that does not apply says why (for example, no authentication in `ARCHITECTURE.md`).
 - [ ] Optional files exist only where needed, and each one has its Docs entry if the `AGENTS.md` template has an entry for it. After a new setup or a migration: `docs/HANDOFF.md` was not created, unless a migration or the as-built review wrote to it, and `docs/CHANGELOG.md` was not created, unless a migration moved release history into it.
 - [ ] After a new setup or a migration: no PROPOSED blocks exist, unless a migration or the as-built review created them. On every path, each pending PROPOSED block is listed in the report and in `HANDOFF.md` under Waiting.
-- [ ] No file contains secrets or customer data, and `.gitignore` excludes `.env` and `test-results/` if the project uses version control.
+- [ ] No file contains secrets or customer data, and version control, if the project uses it, excludes `.env` and `test-results/`.
 - [ ] After a migration: no Superseded content was migrated, and `docs/archive/INDEX.md` lists every archived file.
 - [ ] No existing file was overwritten without the developer's approval, and `KEEL.md` was not deleted, renamed, moved, or modified, except as *The project copy* says (see *Authority and file handling*).
 - [ ] `KEEL.md` is in the root folder with this skill's version, unless it is on the `AGENTS.md` "Not used" line or "Kept as is" line, or the report says why the file has another version.

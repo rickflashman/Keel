@@ -17,7 +17,8 @@ A useful report names the AI tool and model, the KEEL version, and what you expe
 `KEEL.md` is the single source of truth. All other KEEL content comes from it.
 
 - The maintainer generates `skills/` and `.claude-plugin/` from `KEEL.md` with a build script. Do not edit those folders by hand.
-- The `AGENTS.md` template in `KEEL.md` has a budget of 1,100 words (rule 8). The build fails above it. To add a line, cut or move another line.
+- The `AGENTS.md` template in `KEEL.md` has a budget of 1,000 words (rule 8). The build fails above it. To add a line, cut or move another line.
+- `HOOKS.md` is the setup text of the optional hooks. The maintainer copies it into 4 skills.
 - The skills hold 2 reference docs check scripts, in `skills/keel/checks/`. When you change a check in `KEEL.md`, tell it in the pull request. The maintainer changes the 2 scripts and their tests in the same way.
 
 ## Send a change

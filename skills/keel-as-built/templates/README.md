@@ -1,4 +1,4 @@
-# KEEL 2.3.1: starter templates
+# KEEL 3.0.0: starter templates
 
 Generated from `KEEL.md` (https://github.com/rickflashman/keel). Do not edit by hand. Each template is a file in this folder at the path it takes in the project, with `.template` before its extension: copy `docs/SPEC.template.md` to `docs/SPEC.md`.
 
@@ -16,10 +16,8 @@ Template: `templates/docs/ARCHITECTURE.template.md`
 
 Template: `templates/docs/HANDOFF.template.md`
 
-A short session handoff so the next session (same tool, a different tool, or a different developer) can pick up without guessing. It is not created at initialization. Create it at the first session close, or earlier if something important must be recorded right away. Every bullet is dated, and the file stays within its cap (rule 8). Example closing prompt: *"I'm closing this session. Run the close routine: route each item, write it to its doc, then rewrite docs/HANDOFF.md."* On a team, each developer keeps `docs/handoff/<developer>.md` from the same template, and `docs/HANDOFF.md` is not used.
-
 ## `docs/RESEARCH.md` *(optional)*
 
 Template: `templates/docs/RESEARCH.template.md`
 
-Create this file only when development produces research results or data that do not belong in the plan, specs, architecture, or decisions. Record research worth keeping for a future session, such as options tried but not chosen, and lasting findings from the as-built review or a drift report. Skip trivial lookups. Record the choice itself in `docs/decisions/`, and keep the supporting results here.
+Record research worth keeping for a future session, and lasting findings from the as-built review or a drift report. Skip trivial lookups.

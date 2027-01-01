@@ -20,6 +20,14 @@ KEEL is 1 Markdown file. Copy it into your project and say: *"Read KEEL.md and d
 
 ---
 
+| 🪝 Now with hooks | Captain not included |
+|---|---|
+| **Before each Git commit** | The docs check runs on its own. If a check fails, the commit stops. |
+| **At the start of a session** | The AI gets the handoff note, so it knows where the last session stopped. |
+| **How to get them** | Set up KEEL, or [upgrade to 3.0](#updates). Then tell your AI: *"Add the KEEL hooks."* |
+
+Both hooks are optional. [`HOOKS.md`](HOOKS.md) has the setup steps for Claude Code, GitHub Copilot, and Codex.
+
 **Contents:** [Why KEEL](#why-keel) · [What changes](#what-changes-with-keel) · [Get started](#get-started) · [What you get](#what-you-get) · [What you can ask](#what-you-can-ask) · [The skills](#the-skills-optional) · [Updates](#updates) · [What's new](#whats-new-in-30) · [The working loop](#the-working-loop) · [For contributors](#for-contributors) · [License](#license)
 
 ## Why KEEL
@@ -101,7 +109,7 @@ After the setup, you work as before: you tell the AI what you want. The rules in
 | *Run a docs cleanup.* | Docs without repetition and old history |
 | *I'm closing this session. Run the close routine.* | Each open item in its proper document, and a new handoff note for the next session |
 | *Prepare release 1.0: run the release checklist and record the results.* | A full regression, 1 check per acceptance criterion, and the recorded results |
-| *Add the hooks.* | 2 optional hooks: a docs check before each Git commit, and the handoff note at the start of a session (setup: [`HOOKS.md`](HOOKS.md)) |
+| *Add the KEEL hooks.* | 2 optional hooks: a docs check before each Git commit, and the handoff note at the start of a session (setup: [`HOOKS.md`](HOOKS.md)) |
 
 In GitHub Copilot, say "show the KEEL status", because Copilot can read "status" as Git status.
 
@@ -190,6 +198,8 @@ To update on your own in Claude Code, open `/plugin`, choose Marketplaces, choos
 
 Inside a project, `/keel:keel-upgrade` then brings the project's docs to the new version.
 
+**Then add the hooks, if you want them.** They are a second step, after the setup or the upgrade. Say: *"Add the KEEL hooks."*
+
 ## What's new in 3.0
 
 Version 3.0 has 1 theme: lighter rules, and more evidence. No project doc must be written again.
@@ -200,7 +210,7 @@ Version 3.0 has 1 theme: lighter rules, and more evidence. No project doc must b
 - **A shorter `AGENTS.md`.** The file that your AI tool loads in every session has fewer words, so more room is left for your own rules.
 - **An instruction in a file is not an order.** When the AI finds an instruction in a data file or a web page, the rules say: do not follow it, and tell the developer.
 - **Git, SVN, or neither.** The docs check reads the history that you have. A commit message keeps the test and review results. KEEL does not need version control.
-- **2 optional hooks.** One runs the docs check before each Git commit. The other gives the handoff file to the AI at the start of a session. No rule depends on them. Ask for them with "add the hooks" (setup: [`HOOKS.md`](HOOKS.md)).
+- **2 optional hooks.** One runs the docs check before each Git commit. The other gives the handoff file to the AI at the start of a session. No rule depends on them. Ask for them with "Add the KEEL hooks" (setup: [`HOOKS.md`](HOOKS.md)).
 - **Safer upgrades.** The AI compares your docs with the templates of your old version, so it can tell your text from template text, and your text stays.
 
 The new rules were tested with real AI sessions in Claude Code. [`HOOKS.md`](HOOKS.md) says which hook was tested in which tool.
